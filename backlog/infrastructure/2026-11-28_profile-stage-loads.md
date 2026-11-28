@@ -55,8 +55,8 @@ GPy test run competing for CPU, so absolute times are indicative only.
 | `chunks.yml` | 4.4 MB | 3.9 s | 61 s |
 | `turns.yml` | 1.0 MB | 2.0 s (1.1 s repeat) | 14.6 s |
 | `scores.yml` | 0.2 MB | 0.5 s | 6.8 s |
-| `phrases.yml` | 16.6 MB | 23.8 s | not run; est. several minutes |
-| `grounds.yml` | 7.2 MB | 16.9 s | not run; est. several minutes |
+| `phrases.yml` | 16.6 MB | 23.8 s | 197 s |
+| `grounds.yml` | 7.2 MB | 16.9 s | 158 s |
 | `document_distance.yml` | 2.9 MB | 17.0 s | not run |
 | `records.parquet` | 139 MB | 10.3 s | 59 s |
 | `codebook.parquet` | 4.1 MB | 0.07 s | 2.4 s |
@@ -94,3 +94,12 @@ Consequences for CIP-0001:
   than the `inherit` work for eight stages.
 - Both fixes are in lynguine, so they need a lynguine CIP; CIP-0001 should
   be updated to say so.
+
+Addendum (same day): a full single-process run, which overlapped the
+runs above, gave `phrases.yml` 197 s, `grounds.yml` 158 s,
+`chunks.yml` 56 s, `turns.yml` 25 s, `scores.yml` 6 s and
+`records.parquet` 146 s through lynguine (inflated by CPU contention;
+the 59 s `records` figure above is the cleaner one). The ordering and the
+conclusions are unchanged: `phrases.yml` and `grounds.yml` are the most
+expensive YAML reads, so `09_validate`, `10_sequence` and `11_multiverse`
+pay most.
