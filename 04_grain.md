@@ -7,7 +7,11 @@ permalink: /04_grain/
 #
 # Copy of examples/subject_grain_uq/_referia.md, retargeted at shared _data/corpus/.
 # Seed fit is CIP-0015 subject_grain_seed_fit (replaces build_records.py Assess).
-# Split / Confirm / Undo / Reset / Name already exist (subject_grain_*).
+# Split / Confirm / Undo / Reset are vongole-admitted subject_grain_* (CIP-0005).
+# Name / ensure_seed_names are CIP-0028 bucket-C: Python-only on Compute
+# (_subject_grain_name_focus_topic / _subject_grain_ensure_seed_names). Use
+# Propose with label_model ≠ stub, or call those helpers from a driver.
+# Mapping returns (CIP-0005 / lynguine CIP-001F): field lists are name-keyed.
 #
 # Merge is NOT wired (deferred step 13). See backlog
 # 2026-10-21_subject-grain-merge-wiring. Do not add a Merge button here.
@@ -380,22 +384,8 @@ review:
         refresh: true
         row_args:
           input: vq_mass
-      - function: subject_grain_ensure_seed_names
-        field:
-          - topic_labels
-          - topic_parent
-          - topic_tree
-        refresh: true
-        row_args:
-          phrases: codebook_phrases
-          responsibilities: responsibilities
-          focus_topic: focus_topic
-          topic_labels: topic_labels
-          topic_parent: topic_parent
-          topic_keys: topic_keys
-          label_prompt: label_prompt
-          label_model: label_model
-          n_exemplars: n_exemplars
+      # subject_grain_ensure_seed_names — CIP-0028 Wave 2: Python-only (bucket C).
+      # Call Compute._subject_grain_ensure_seed_names from a notebook / driver.
 
   - type: Markdown
     field: selected_phrase
@@ -535,34 +525,9 @@ review:
           description: Label model (stub = offline; Propose never calls an LLM)
           options: ["gpt-4.1-mini", "gpt-4o-mini", "stub"]
 
-      - type: PopulateButton
-        field: _name_focus_topic
-        args:
-          description: Name topics (focus + provisional)
-          target: topic_labels
-          compute:
-            function: subject_grain_name_focus_topic
-            field:
-              - topic_labels
-              - topic_parent
-              - topic_tree
-              - uq_spec
-              - uq_by_topic
-              - pending_proposal
-            refresh: true
-            row_args:
-              phrases: codebook_phrases
-              responsibilities: responsibilities
-              focus_topic: focus_topic
-              topic_labels: topic_labels
-              topic_parent: topic_parent
-              topic_keys: topic_keys
-              label_prompt: label_prompt
-              label_model: label_model
-              n_exemplars: n_exemplars
-              pending_proposal: pending_proposal
-              uq_spec: uq_spec
-              uq_by_topic: uq_by_topic
+      # subject_grain_name_focus_topic — CIP-0028 Wave 2: Python-only (bucket C).
+      # Propose with label_model ≠ stub names children; or call
+      # Compute._subject_grain_name_focus_topic from a notebook / driver.
 
   - type: Markdown
     field: topic_tree

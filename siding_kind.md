@@ -111,31 +111,9 @@ viewer:
       This does not change 02_extract. Do not paste phrase text into git.
       Out-of-fold errors are listed as `phrase_id`s only.
 
-  - type: PopulateButton
-    field: _run_kind_check
-    args:
-      description: Run 5-fold kind check
-      target: kind_check_md
-      compute: &kind_compute
-        function: run_kind_reconstruction
-        field:
-          - kind_check
-          - kind_confusion
-          - kind_coefs
-          - kind_flags
-          - kind_check_md
-          - n_kind_phrases
-        refresh: true
-        row_args:
-          n_folds: n_folds
-          seed: seed
-          model: model
-          ngram_min: ngram_min
-          ngram_max: ngram_max
-          min_df: min_df
-          max_features: max_features
-          C: C
-          verified_only: verified_only
+  # run_kind_reconstruction — CIP-0028 Wave 2 bucket C: Python-only.
+  # Call Compute._run_kind_reconstruction from a notebook / driver.
+  # Former PopulateButton (_run_kind_check) removed.
 
 review:
   - type: precompute
