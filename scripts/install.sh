@@ -102,6 +102,9 @@ python --version
 python -m pip install --upgrade pip
 echo "Installing $REFERIA_SPEC"
 python -m pip install "$REFERIA_SPEC"
+# Wave 1 C→B names (run_*_reconstruction, run_rebuild_speaker_turns) need
+# vongole≥0.1.0a6; referia's loose pin can still resolve a5 from PyPI.
+python -m pip install 'vongole>=0.1.0a6'
 # lynguine still imports liquid.filter (python-liquid 2.x). Unconstrained
 # installs can pull 3.0 and break seed_dummies / referia at import time.
 python -m pip install 'python-liquid>=2,<3'
