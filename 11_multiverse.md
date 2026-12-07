@@ -174,9 +174,8 @@ viewer:
 
       No populate-all over configurations.
 
-  # run_analysis_multiverse — CIP-0028 Wave 2 bucket C: Python-only.
-  # Call Compute._run_analysis_multiverse from a notebook / driver.
-  # Former PopulateButton (_run_multiverse) removed.
+  # run_analysis_multiverse — stay C (lynguine CIP-0020). No YAML.
+  # Run: python scripts/run_multiverse.py  (or Compute._run_analysis_multiverse).
 
 review:
   - type: precompute

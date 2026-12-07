@@ -107,7 +107,7 @@ python -m pip install "$REFERIA_SPEC"
 # run_basis_share_compare(bases=None) for empty smoke packs.
 python -m pip install --upgrade --force-reinstall --no-deps \
   'lynguine @ git+https://github.com/lawrennd/lynguine.git@main'
-python -m pip install --upgrade 'vongole>=0.1.0a8'
+python -m pip install --upgrade 'vongole>=0.1.0a9'
 # lynguine still imports liquid.filter (python-liquid 2.x). Unconstrained
 # installs can pull 3.0 and break seed_dummies / referia at import time.
 python -m pip install 'python-liquid>=2,<3'
