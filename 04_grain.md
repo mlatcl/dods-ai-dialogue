@@ -8,7 +8,7 @@ permalink: /04_grain/
 # Copy of examples/subject_grain_uq/_referia.md, retargeted at shared _data/corpus/.
 # Seed fit is CIP-0015 subject_grain_seed_fit (replaces build_records.py Assess).
 # Split / Confirm / Undo / Reset are vongole-admitted subject_grain_* (CIP-0005).
-# Name / ensure_seed_names are CIP-0028 bucket-C: Python-only on Compute
+# Name / ensure_seed_names stay C (lynguine CIP-0020): Propose UX or Compute
 # (_subject_grain_name_focus_topic / _subject_grain_ensure_seed_names). Use
 # Propose with label_model ≠ stub, or call those helpers from a driver.
 # Mapping returns (CIP-0005 / lynguine CIP-001F): field lists are name-keyed.
@@ -384,7 +384,7 @@ review:
         refresh: true
         row_args:
           input: vq_mass
-      # subject_grain_ensure_seed_names — CIP-0028 Wave 2: Python-only (bucket C).
+      # subject_grain_ensure_seed_names — stay C (lynguine CIP-0020).
       # Call Compute._subject_grain_ensure_seed_names from a notebook / driver.
 
   - type: Markdown
@@ -525,7 +525,7 @@ review:
           description: Label model (stub = offline; Propose never calls an LLM)
           options: ["gpt-4.1-mini", "gpt-4o-mini", "stub"]
 
-      # subject_grain_name_focus_topic — CIP-0028 Wave 2: Python-only (bucket C).
+      # subject_grain_name_focus_topic — stay C (lynguine CIP-0020).
       # Propose with label_model ≠ stub names children; or call
       # Compute._subject_grain_name_focus_topic from a notebook / driver.
 

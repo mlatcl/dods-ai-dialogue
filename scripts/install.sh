@@ -100,6 +100,10 @@ fi
 source .venv/bin/activate
 python --version
 python -m pip install --upgrade pip
+# vongole 0.1.0a9 (Wave 2 segment/extract) is not on PyPI yet; install from
+# git before referia so its vongole>=0.1.0a9 requirement resolves.
+python -m pip install --upgrade \
+  'vongole @ git+https://github.com/lawrennd/vongole.git@main'
 echo "Installing $REFERIA_SPEC"
 python -m pip install "$REFERIA_SPEC"
 # referia CIP-0029 accepts lynguine DI kwargs; track lynguine main (frontmatter
@@ -107,7 +111,6 @@ python -m pip install "$REFERIA_SPEC"
 # run_basis_share_compare(bases=None) for empty smoke packs.
 python -m pip install --upgrade --force-reinstall --no-deps \
   'lynguine @ git+https://github.com/lawrennd/lynguine.git@main'
-python -m pip install --upgrade 'vongole>=0.1.0a8'
 # lynguine still imports liquid.filter (python-liquid 2.x). Unconstrained
 # installs can pull 3.0 and break seed_dummies / referia at import time.
 python -m pip install 'python-liquid>=2,<3'

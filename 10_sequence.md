@@ -137,10 +137,8 @@ viewer:
 
       No populate-all over turns. No quote text in the output.
 
-  # run_stories_follow_stories — CIP-0028 Wave 2 bucket C: Python-only.
-  # Call Compute._run_stories_follow_stories from a notebook / driver.
-  # Existing sequence.yml is enough when re-run is not required.
-  # Former PopulateButton (_run_sequence) removed.
+  # run_stories_follow_stories — stay C (lynguine CIP-0020). No YAML.
+  # Run: python scripts/run_sequence.py  (or Compute._run_stories_follow_stories).
 
   - type: SaveButton
     field: _save

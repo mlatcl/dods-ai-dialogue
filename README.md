@@ -108,17 +108,22 @@ jekyll serve --baseurl /dods-ai-dialogue
 
 Open `http://127.0.0.1:4000/dods-ai-dialogue/`. Do not commit `_site/`.
 
-## Restricted compute (CIP-0028 / CIP-0005)
+## Restricted compute (CIP-0028 / CIP-0005 / CIP-0020)
 
 Referia defaults to **restricted** YAML compute: only lynguine access
-plus vongole-admitted names. Dialogue helpers that remain Python-only
-(`segment_dialogue_units`, `llm_extract_phrases`,
-`run_rebuild_speaker_turns`, `run_stories_follow_stories`,
-`subject_grain_ensure_seed_names`, `subject_grain_name_focus_topic`,
-and siding / multiverse reconstruction runners) are **not** callable
-from stage YAML. Use existing `_data/corpus/` stores, or call the
-`Compute._…` / module helpers from a notebook or driver. Grain Propose /
-Confirm / Undo / Fit and VQ Fit stay YAML-admitted (vongole CIP-0005).
+plus vongole-admitted names. After vongole CIP-0006 and lynguine
+CIP-0020, stage YAML again calls:
+
+- `segment_dialogue_units` (`01_chunk`), `llm_extract_phrases` (`02_extract`)
+- `run_rebuild_speaker_turns` (`01_turns`)
+- `run_kind_reconstruction` / `run_basis_reconstruction` /
+  `run_lens_reconstruction` (sidings)
+- Grain Propose / Confirm / Undo / Fit and VQ Fit (vongole CIP-0005)
+
+Still **stay C** (no YAML): `run_stories_follow_stories`,
+`run_analysis_multiverse`, `subject_grain_ensure_seed_names`,
+`subject_grain_name_focus_topic`. Use `scripts/run_sequence.py`,
+`scripts/run_multiverse.py`, or Propose / `Compute._…` helpers.
 
 ## Setup
 
