@@ -15,8 +15,7 @@ set -euo pipefail
 PYTHON="${PYTHON:-python3}"
 WITH_DUMMIES=0
 FORCE_LOCAL=0
-# CIP-0029 Phase 3 branch until merged: accepts lynguine main DI kwargs.
-REFERIA_SPEC='referia[llm] @ git+https://github.com/lawrennd/referia.git@cip0029-cip0021-phase3-lynguine-engine'
+REFERIA_SPEC='referia[llm] @ git+https://github.com/lawrennd/referia.git'
 SKIP_VENV=0
 
 usage() {
