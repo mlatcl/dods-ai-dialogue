@@ -165,10 +165,24 @@ viewer:
         liquid: |
           <p class="chrome-hint">{% if facilitator_names %}This row has {{ facilitator_names | size }} facilitator name(s) for Labels.{% else %}This row has no facilitator names. Rebuild will match Speaker N / S2 / Facilitator only.{% endif %}</p>
 
-  # run_rebuild_speaker_turns — CIP-0028 Wave 2 bucket C: Python-only.
-  # Call Compute._run_rebuild_speaker_turns from a notebook / driver.
-  # Existing turns.yml is enough for 10_sequence when rebuild is not required.
-  # Former PopulateButton (_run_turns) removed.
+  - type: PopulateButton
+    field: _run_turns
+    args:
+      description: Rebuild speaker turns
+      target: turns_md
+      compute:
+        function: run_rebuild_speaker_turns
+        field:
+          - turns
+          - turns_md
+          - n_turns
+        refresh: true
+        args:
+          files_root: files
+        row_args:
+          labelled_min_share: labelled_min_share
+          treat_speaker_1_as_facilitator: treat_speaker_1_as_facilitator
+          facilitator_names: facilitator_names
 
   - type: SaveButton
     field: _save

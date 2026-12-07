@@ -124,9 +124,31 @@ viewer:
       This is a second reading of *this* grain. Do not paste phrase
       text into git. Out-of-fold errors are `phrase_id`s only.
 
-  # run_lens_reconstruction — CIP-0028 Wave 2 bucket C: Python-only.
-  # Call Compute._run_lens_reconstruction from a notebook / driver.
-  # Former PopulateButton (_run_lens_check) removed.
+  - type: PopulateButton
+    field: _run_lens_check
+    args:
+      description: Run 5-fold lens check
+      target: lens_check_md
+      compute: &lens_compute
+        function: run_lens_reconstruction
+        field:
+          - lens_check
+          - lens_confusion
+          - lens_coefs
+          - lens_flags
+          - lens_check_md
+          - n_lens_phrases
+        refresh: true
+        row_args:
+          n_folds: n_folds
+          seed: seed
+          model: model
+          ngram_min: ngram_min
+          ngram_max: ngram_max
+          min_df: min_df
+          max_features: max_features
+          C: C
+          verified_only: verified_only
 
 review:
   - type: precompute

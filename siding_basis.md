@@ -122,9 +122,33 @@ viewer:
       This does not change 07_grounds. Do not paste phrase text into git.
       Out-of-fold errors are listed as `phrase_id`s only.
 
-  # run_basis_reconstruction — CIP-0028 Wave 2 bucket C: Python-only.
-  # Call Compute._run_basis_reconstruction from a notebook / driver.
-  # Former PopulateButton (_run_basis_check) removed.
+  - type: PopulateButton
+    field: _run_basis_check
+    args:
+      description: Run 5-fold experience check
+      target: basis_check_md
+      compute: &basis_compute
+        function: run_basis_reconstruction
+        field:
+          - basis_check
+          - basis_confusion
+          - basis_coefs
+          - basis_flags
+          - basis_check_md
+          - n_basis_phrases
+        refresh: true
+        row_args:
+          n_folds: n_folds
+          seed: seed
+          model: model
+          label_mode: label_mode
+          text_source: text_source
+          ngram_min: ngram_min
+          ngram_max: ngram_max
+          min_df: min_df
+          max_features: max_features
+          C: C
+          verified_only: verified_only
 
 review:
   - type: precompute
