@@ -102,6 +102,9 @@ python --version
 python -m pip install --upgrade pip
 echo "Installing $REFERIA_SPEC"
 python -m pip install "$REFERIA_SPEC"
+# lynguine still imports liquid.filter (python-liquid 2.x). Unconstrained
+# installs can pull 3.0 and break seed_dummies / referia at import time.
+python -m pip install 'python-liquid>=2,<3'
 
 if [[ ! -f local.yml || "$FORCE_LOCAL" -eq 1 ]]; then
   cp local.example.yml local.yml
