@@ -137,25 +137,10 @@ viewer:
 
       No populate-all over turns. No quote text in the output.
 
-  - type: PopulateButton
-    field: _run_sequence
-    args:
-      description: Run look-back shuffle
-      target: sequence_md
-      skip_filled: false
-      compute: &seq_compute
-        function: run_stories_follow_stories
-        field:
-          - sequence_rows
-          - sequence_md
-          - n_sequence_turns
-        refresh: true
-        row_args:
-          lookbacks: lookbacks
-          n_shuffles: n_shuffles
-          seed: seed
-          labelled_round: labelled_round
-          cross_unit_only: cross_unit_only
+  # run_stories_follow_stories — CIP-0028 Wave 2 bucket C: Python-only.
+  # Call Compute._run_stories_follow_stories from a notebook / driver.
+  # Existing sequence.yml is enough when re-run is not required.
+  # Former PopulateButton (_run_sequence) removed.
 
   - type: SaveButton
     field: _save

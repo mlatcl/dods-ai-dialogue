@@ -213,58 +213,15 @@ review:
             every visible chunk, including ones already extracted.
             <strong>Reload extract</strong> discards unsaved edits and re-reads
             <code>_data/corpus/extracts.parquet</code>.</p>
-      - type: PopulateButton
-        field: _refresh_extract
-        args:
-          description: Refresh all
-          skip_filled: false
-          target: extraction_payload
-          compute: &extract_compute
-            function: llm_extract_phrases
-            field:
-              - extraction_payload
-              - extraction_phrases
-            refresh: true
-            row_args:
-              text: text
-              chunk_id: unit_id
-              doc_id: doc_id
-              participant_id: participant_id
-              round: round
-              filename: filename
-              format: format
-              extract_text: extract_text
-              context: context
-              quote_support_threshold: quote_support_threshold
-              prompt_template: extract_prompt
-              model: extract_model
-              min_words: extract_min_words
-              max_words: extract_max_words
-              max_items: extract_max_items
-              kinds: phrase_kinds
-              sentinel_concern: extract_sentinel_concern
-              sentinel_benefit: extract_sentinel_benefit
-              sentinel_condition: extract_sentinel_condition
+      # llm_extract_phrases — CIP-0028 Wave 3: Python-only under restricted.
+      # Call referia.assess.compute.phrases.llm_extract_phrases from a
+      # notebook / driver. Existing extracts.parquet is enough when
+      # re-extract is not required. Former Refresh/Extract PopulateButtons
+      # removed.
       - type: ReloadButton
         field: _reload
         args:
           description: Reload extract
-
-  - type: PopulateButton
-    field: _extract
-    args:
-      description: Extract
-      all: true
-      once: true
-      refresh_if: refresh_extract
-      once_blocked: Already extracted. Check Refresh extract to run again.
-      target: extraction_payload
-      compute: *extract_compute
-
-  - type: Checkbox
-    field: refresh_extract
-    args:
-      description: Refresh extract
 
   - type: SaveButton
 

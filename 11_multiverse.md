@@ -174,26 +174,9 @@ viewer:
 
       No populate-all over configurations.
 
-  - type: PopulateButton
-    field: _run_multiverse
-    args:
-      description: Run analysis-choice product
-      target: multiverse_md
-      compute: &mv_compute
-        function: run_analysis_multiverse
-        field:
-          - multiverse_summary
-          - multiverse_md
-          - n_configs
-        refresh: true
-        row_args:
-          n_jsd_shuffles: n_jsd_shuffles
-          seed: seed
-          axis_definitions: axis_definitions
-          axis_weightings: axis_weightings
-          axis_exclusions: axis_exclusions
-          axis_thresholds: axis_thresholds
-          axis_rounds: axis_rounds
+  # run_analysis_multiverse — CIP-0028 Wave 2 bucket C: Python-only.
+  # Call Compute._run_analysis_multiverse from a notebook / driver.
+  # Former PopulateButton (_run_multiverse) removed.
 
 review:
   - type: precompute

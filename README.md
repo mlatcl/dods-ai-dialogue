@@ -108,6 +108,18 @@ jekyll serve --baseurl /dods-ai-dialogue
 
 Open `http://127.0.0.1:4000/dods-ai-dialogue/`. Do not commit `_site/`.
 
+## Restricted compute (CIP-0028 / CIP-0005)
+
+Referia defaults to **restricted** YAML compute: only lynguine access
+plus vongole-admitted names. Dialogue helpers that remain Python-only
+(`segment_dialogue_units`, `llm_extract_phrases`,
+`run_rebuild_speaker_turns`, `run_stories_follow_stories`,
+`subject_grain_ensure_seed_names`, `subject_grain_name_focus_topic`,
+and siding / multiverse reconstruction runners) are **not** callable
+from stage YAML. Use existing `_data/corpus/` stores, or call the
+`Compute._…` / module helpers from a notebook or driver. Grain Propose /
+Confirm / Undo / Fit and VQ Fit stay YAML-admitted (vongole CIP-0005).
+
 ## Setup
 
 Clone this study under a parent directory (conventionally `mlatcl/`):

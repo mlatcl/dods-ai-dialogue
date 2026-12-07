@@ -185,31 +185,11 @@ review:
         field: store_status
         refresh: true
 
-  - type: PopulateButton
-    field: _segment
-    args:
-      description: Segment
-      target: units
-      compute:
-        function: segment_dialogue_units
-        field: units
-        refresh: true
-        row_args:
-          path: filename
-          reader: reader
-          strategy: strategy
-          min_chunk_words: min_chunk_words
-          on_sparse_text: on_sparse_text
-          workshop_chunk_words: workshop_chunk_words
-          workshop_max_words: workshop_max_words
-          min_unit_words: min_unit_words
-          round: round
-          filename: filename
-          format: format
-          facilitator_names: facilitator_names
-        args:
-          aspect: dialogue_units
-          root: files
+  # segment_dialogue_units — CIP-0028 Wave 3: Python-only (not YAML under
+  # restricted). Call referia.assess.compute.phrases.segment_dialogue_units
+  # (or Compute helper) from a notebook / driver. Existing chunks.yml is
+  # enough for later stages when re-segment is not required.
+  # Former PopulateButton (_segment) removed.
 
   - type: Dropdown
     field: strategy

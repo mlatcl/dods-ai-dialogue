@@ -106,7 +106,14 @@ with TestClient(app) as client:
     # matrix; smoke only opens pages that load on the empty pack.
     for path in ("/", "/01_chunk/", "/07_part_b/"):
         resp = client.get(path)
-        assert resp.status_code == 200, (path, resp.status_code, resp.text[:500])
+        if resp.status_code != 200:
+            errors = client.get("/errors")
+            load_errors = getattr(app.state, "load_errors", None)
+            raise AssertionError(
+                (path, resp.status_code, resp.text[:500],
+                 "load_errors=", load_errors,
+                 "errors_page=", errors.text[:4000])
+            )
         assert "Config not found" not in resp.text, path
 print("http ok")
 """ % str(seeded_dummies)
