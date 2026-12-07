@@ -15,7 +15,8 @@ set -euo pipefail
 PYTHON="${PYTHON:-python3}"
 WITH_DUMMIES=0
 FORCE_LOCAL=0
-REFERIA_SPEC='referia[llm] @ git+https://github.com/lawrennd/referia.git'
+# CIP-0029 Phase 3 branch until merged: accepts lynguine main DI kwargs.
+REFERIA_SPEC='referia[llm] @ git+https://github.com/lawrennd/referia.git@cip0029-cip0021-phase3-lynguine-engine'
 SKIP_VENV=0
 
 usage() {
@@ -102,14 +103,11 @@ python --version
 python -m pip install --upgrade pip
 echo "Installing $REFERIA_SPEC"
 python -m pip install "$REFERIA_SPEC"
-# PyPI lynguine 0.1.2 still uses yaml.safe_load on whole *.md files, so hub
-# index.md (frontmatter + body) 503s. Pin a post-frontmatter commit that is
-# still API-compatible with referia's compute_from_flow(interface) (lynguine
-# main after CIP-0007 DI passes kwargs referia does not accept yet).
+# referia CIP-0029 accepts lynguine DI kwargs; track lynguine main (frontmatter
+# + CIP-0021 composition). a8: named_store_status(interface=None) and
+# run_basis_share_compare(bases=None) for empty smoke packs.
 python -m pip install --upgrade --force-reinstall --no-deps \
-  'lynguine @ git+https://github.com/lawrennd/lynguine.git@ea8133a'
-# a7: named_store_status(interface=None) for CIP-0011 precompute.
-# a8: run_basis_share_compare(bases=None) so empty smoke packs load 07_part_b.
+  'lynguine @ git+https://github.com/lawrennd/lynguine.git@main'
 python -m pip install --upgrade 'vongole>=0.1.0a8'
 # lynguine still imports liquid.filter (python-liquid 2.x). Unconstrained
 # installs can pull 3.0 and break seed_dummies / referia at import time.
