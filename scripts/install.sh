@@ -102,9 +102,15 @@ python --version
 python -m pip install --upgrade pip
 echo "Installing $REFERIA_SPEC"
 python -m pip install "$REFERIA_SPEC"
-# Wave 1 C→B names (run_*_reconstruction, run_rebuild_speaker_turns) need
-# vongole≥0.1.0a6; referia's loose pin can still resolve a5 from PyPI.
-python -m pip install 'vongole>=0.1.0a6'
+# PyPI lynguine 0.1.2 still uses yaml.safe_load on whole *.md files, so hub
+# index.md (frontmatter + body) 503s. Pin a post-frontmatter commit that is
+# still API-compatible with referia's compute_from_flow(interface) (lynguine
+# main after CIP-0007 DI passes kwargs referia does not accept yet).
+python -m pip install --upgrade --force-reinstall --no-deps \
+  'lynguine @ git+https://github.com/lawrennd/lynguine.git@ea8133a'
+# a7: named_store_status(interface=None) for CIP-0011 precompute.
+# a8: run_basis_share_compare(bases=None) so empty smoke packs load 07_part_b.
+python -m pip install --upgrade 'vongole>=0.1.0a8'
 # lynguine still imports liquid.filter (python-liquid 2.x). Unconstrained
 # installs can pull 3.0 and break seed_dummies / referia at import time.
 python -m pip install 'python-liquid>=2,<3'
