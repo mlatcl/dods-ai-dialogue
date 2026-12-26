@@ -100,12 +100,10 @@ fi
 source .venv/bin/activate
 python --version
 python -m pip install --upgrade pip
-# vongole 0.1.0a9 (Wave 2 segment/extract) is not on PyPI yet; install from
-# git before referia so its vongole>=0.1.0a9 requirement resolves.
-python -m pip install --upgrade \
-  'vongole @ git+https://github.com/lawrennd/vongole.git@main'
 echo "Installing $REFERIA_SPEC"
 python -m pip install "$REFERIA_SPEC"
+# Wave 2 segment/extract admissions (CIP-0006); referia requires >=0.1.0a9.
+python -m pip install --upgrade 'vongole>=0.1.0a9'
 # referia CIP-0029 accepts lynguine DI kwargs; track lynguine main (frontmatter
 # + CIP-0021 composition). a8: named_store_status(interface=None) and
 # run_basis_share_compare(bases=None) for empty smoke packs.
