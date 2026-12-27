@@ -14,10 +14,10 @@ __pycache__/
 .env.*
 *.parquet
 
-# Local overlay: facilitator names identify the study
+# Local overlay
 local.yml
 
-# Transcripts and catalog with identifying filenames / names
+# Local inputs
 files/chatbot/*
 !files/chatbot/.gitkeep
 files/workshops/*
@@ -40,5 +40,5 @@ _data/corpus/*
 **/.ipynb_checkpoints/
 **/assessment.ipynb
 
-# Correspondence
-*.eml
+# Local files
+_private/
