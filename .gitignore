@@ -39,3 +39,6 @@ _data/corpus/*
 # Notebooks with run outputs
 **/.ipynb_checkpoints/
 **/assessment.ipynb
+
+# Correspondence
+*.eml
