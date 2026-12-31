@@ -54,7 +54,7 @@ def test_install_script_with_dummies(isolated_study: Path):
         [
             str(venv_py),
             "-c",
-            "import referia, lynguine; import langchain; print('ok')",
+            "import referia, lynguine; import langchain, ot; print('ok')",
         ],
         cwd=isolated_study,
         capture_output=True,

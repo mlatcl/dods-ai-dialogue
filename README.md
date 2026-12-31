@@ -185,7 +185,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python --version
 pip install "referia[llm] @ git+https://github.com/lawrennd/referia.git" \
-  "vongole @ git+https://github.com/lawrennd/vongole.git" \
+  "vongole[distance] @ git+https://github.com/lawrennd/vongole.git" \
   "lynguine @ git+https://github.com/lawrennd/lynguine.git"
 cp local.example.yml local.yml
 cp _data/corpus/documents.example.yml _data/corpus/documents.yml

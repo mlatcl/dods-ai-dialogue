@@ -103,8 +103,9 @@ python -m pip install --upgrade pip
 echo "Installing $REFERIA_SPEC"
 # One command, so that pip resolves the three together. referia needs a newer
 # vongole than PyPI has, and 10_sequence calls a function that is only on main.
+# The distance extra brings POT, without which 05_distance saves zero distances.
 python -m pip install --upgrade "$REFERIA_SPEC" \
-  'vongole @ git+https://github.com/lawrennd/vongole.git@main' \
+  'vongole[distance] @ git+https://github.com/lawrennd/vongole.git@main' \
   'lynguine @ git+https://github.com/lawrennd/lynguine.git@main'
 
 if [[ ! -f local.yml || "$FORCE_LOCAL" -eq 1 ]]; then
