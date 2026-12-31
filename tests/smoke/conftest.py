@@ -11,6 +11,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+# The data files that the repository tracks. Any other is a local store.
+TRACKED_CORPUS = {"constants.yml", "documents.example.yml", "pipeline.yml"}
 
 
 def _venv_python(root: Path) -> Path:
@@ -49,7 +51,7 @@ def seeded_dummies(study_root: Path, venv_python: Path) -> Path:
 def isolated_study(tmp_path: Path) -> Path:
     """Copy a minimal study tree into tmp for installer isolation tests."""
     dst = tmp_path / "study"
-    ignore = shutil.ignore_patterns(
+    by_name = shutil.ignore_patterns(
         ".venv",
         ".git",
         "__pycache__",
@@ -61,17 +63,29 @@ def isolated_study(tmp_path: Path) -> Path:
         "*.parquet",
         "*.log",
         ".llm_cache",
+        "_private",
+        "_runs",
+        "_snapshots",
+        "_variants",
+        ".referia-run",
     )
+
+    def ignore(folder: str, names: list[str]) -> set[str]:
+        """Leave out every local store, so that the copy is a fresh checkout."""
+        skip = by_name(folder, names)
+        path = Path(folder)
+        if path == ROOT / "_data" / "corpus":
+            skip |= set(names) - TRACKED_CORPUS
+        elif path.parent == ROOT / "_data":
+            skip |= set(names) - {"parameters.yml"}
+        return skip
+
     shutil.copytree(
         ROOT,
         dst,
         ignore=ignore,
         symlinks=False,
     )
-    # Drop personal catalog if the copy included it via ignore miss.
-    docs = dst / "_data" / "corpus" / "documents.yml"
-    if docs.is_file():
-        docs.unlink()
     for sub in ("chatbot", "workshops"):
         d = dst / "files" / sub
         d.mkdir(parents=True, exist_ok=True)

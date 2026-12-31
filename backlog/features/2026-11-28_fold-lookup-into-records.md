@@ -4,7 +4,7 @@ title: "Fold cluster_ids and kinds into records.parquet"
 status: "Proposed"
 priority: "Medium"
 created: "2026-11-28"
-last_updated: "2026-11-28"
+last_updated: "2026-12-31"
 category: "features"
 related_cips: ["0001"]
 owner: "Neil D. Lawrence"
@@ -42,3 +42,9 @@ Add `cluster_ids` and `kinds` to `records.parquet` (`02_embed` records output) s
 
 ### 2026-11-28
 Task created with Proposed status from accepted CIP-0001.
+
+### 2026-12-31
+Overtaken by the move to parquet: `records.parquet` is no longer written.
+`05_distance` and `06_compare` inherit the codebook through `04_grain` and read
+document, format and kind from `phrases.parquet` with `store_args`. Neil to
+decide whether to close this as superseded.

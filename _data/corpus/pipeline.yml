@@ -46,7 +46,7 @@ nodes:
 
   - id: 02_embed
     permalink: /02_embed/
-    title: Embed & pack
+    title: Embed
     parameters_path: _data/02_embed/parameters.yml
     parameters:
       - key: embed_model

@@ -37,6 +37,7 @@ input:
   directory: _data/corpus
   index: index
   select: dialogue-v1
+  mapping: {}
 
 # CIP-0024: hand roster for rebuild (not ``documents:`` — reserved).
 roster:
@@ -56,7 +57,6 @@ cache:
     - turns
     - turns_md
     - n_turns
-    - store_status
 
 output:
   type: yaml
@@ -76,6 +76,8 @@ output:
     - format
     - filename
     - text
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -121,7 +123,7 @@ viewer:
   - liquid: |
       ## Store status
 
-      **Output** `{% if store_status.output.exists %}{{ store_status.output.path }} · {{ store_status.output.mtime }} · {{ store_status.output.size_human }}{% else %}absent — Rebuild + Save to write turns.yml{% endif %}`
+      **Output** `{% if store_status.output.exists %}{{ store_status.output.path }} · {{ store_status.output.mtime }} · {{ store_status.output.size_human }}{% else %}absent — run scripts/run_turns.py{% endif %}`
 
   - liquid: |
       ## Labelled speaker turns
@@ -135,7 +137,8 @@ viewer:
       After Rebuild: per-file labelled/not table, plus structure-only
       example turns. No spoken text.
 
-      After Rebuild, **Save** so 10_sequence can read `turns.yml`.
+      Rebuild with `python scripts/run_turns.py`, then reload this page.
+      It saves `turns.yml`, which `10_sequence` reads.
 
   - type: Section
     title: Turn parameters
@@ -145,11 +148,10 @@ viewer:
           value: >
             <p class="chrome-hint">These knobs decide which workshop
             files count as labelled and whether Speaker 1 is a
-            facilitator. <strong>Rebuild speaker turns</strong> uses
-            the values on this row. Facilitator names stay in
-            gitignored <code>local.yml</code> (copy into this
-            parameters row locally if needed). Do not Save real names
-            into git.</p>
+            facilitator. <strong>Save</strong> them, then run
+            <code>scripts/run_turns.py</code>. It also reads the
+            facilitator names in gitignored <code>local.yml</code>, so
+            keep real names out of this row.</p>
       - type: BoundedFloatText
         field: labelled_min_share
         args:
@@ -163,26 +165,11 @@ viewer:
           description: Treat Speaker 1 as facilitator
       - type: HTML
         liquid: |
-          <p class="chrome-hint">{% if facilitator_names %}This row has {{ facilitator_names | size }} facilitator name(s) for Labels.{% else %}This row has no facilitator names. Rebuild will match Speaker N / S2 / Facilitator only.{% endif %}</p>
+          <p class="chrome-hint">{% if facilitator_names %}This row has {{ facilitator_names | size }} facilitator name(s) for Labels.{% else %}This row has no facilitator names. The rebuild matches Speaker N / S2 / Facilitator only.{% endif %}</p>
 
-  - type: PopulateButton
-    field: _run_turns
-    args:
-      description: Rebuild speaker turns
-      target: turns_md
-      compute:
-        function: run_rebuild_speaker_turns
-        field:
-          - turns
-          - turns_md
-          - n_turns
-        refresh: true
-        args:
-          files_root: files
-        row_args:
-          labelled_min_share: labelled_min_share
-          treat_speaker_1_as_facilitator: treat_speaker_1_as_facilitator
-          facilitator_names: facilitator_names
+  # No Rebuild button: the admitted function may not read the DOCX, so it
+  # returned no turns and Save then emptied turns.yml.
+  # Run: python scripts/run_turns.py
 
   - type: SaveButton
     field: _save
@@ -190,12 +177,6 @@ viewer:
       description: Save turns.yml
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Markdown
     field: turns_md
     liquid: |

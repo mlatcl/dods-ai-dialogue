@@ -12,10 +12,9 @@ permalink: /06_compare/
 # Stores
 # ------
 #   parameters  _data/06_compare/parameters.yml
-#   input       _data/corpus/records.parquet
-#   data        _data/corpus/scores.yml
+#   input       _data/corpus/scores.yml, codebook.parquet  (inherited from 04_grain)
+#   phrases     _data/corpus/phrases.parquet  (doc_id, group, kind)
 #   output      _data/corpus/part_a.yml
-# Wrapper also reads codebook.parquet (cluster_ids) and phrases.yml (kinds).
 # =============================================================================
 
 referia_config_version: 2
@@ -38,30 +37,28 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
-  type: parquet
-  filename: records.parquet
-  directory: _data/corpus
-  index: Name
+# Lenses and the codebook come from 04_grain, along the chain.
+inherit:
+  directory: .
+  filename: 04_grain.md
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
-data:
-  type: yaml
-  filename: scores.yml
-  directory: _data/corpus
-  index: Name
-
-# CIP-0024 Class B fillers when pack kinds / VQ ids are absent on the row.
+# Phrases in the order of cluster_ids: a different grain, read beside the lenses.
 phrases:
-  type: yaml
-  filename: phrases.yml
+  type: parquet
+  filename: phrases.parquet
   directory: _data/corpus
   index: phrase_id
-
-codebook:
-  type: parquet
-  filename: codebook.parquet
-  directory: _data/corpus
-  index: Name
+  select_columns:
+    - phrase_id
+    - doc_id
+    - group
+    - kind
 
 output:
   type: yaml
@@ -77,7 +74,8 @@ output:
     - lens_mix_md
     - jsd_md
     - n_docs
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -86,8 +84,9 @@ viewer:
       This stage is **Address** of the Part A question. Access is a
       join of stores already assessed upstream.
 
-      **Access.** Data: `_data/corpus/records.parquet` (phrases, `doc_ids`,
-      kinds) joined to `_data/corpus/scores.yml` (lens responsibilities).
+      **Access.** Data: `_data/corpus/scores.yml` (lens responsibilities) and the
+      codebook, inherited from `04_grain`, with `_data/corpus/phrases.parquet`
+      (document, format and kind of each phrase) read beside them.
       Writes `_data/corpus/part_a.yml` (type mix, lens mix, JSD).
 
       **Assess.** Documents with fewer phrases than **min mass** are
@@ -163,9 +162,18 @@ viewer:
           - jsd_md
           - n_docs
         refresh: true
+        store_args:
+          kinds:
+            store: phrases
+            column: kind
+          doc_ids:
+            store: phrases
+            column: doc_id
+          groups:
+            store: phrases
+            column: group
         row_args:
-          doc_ids: doc_ids
-          groups: groups
+          cluster_ids: cluster_ids
           responsibilities: responsibilities
           topic_labels: topic_labels
           min_mass: min_mass
@@ -176,9 +184,6 @@ viewer:
 review:
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: run_format_share_compare
         field:
           - type_mix
@@ -189,9 +194,18 @@ review:
           - jsd_md
           - n_docs
         refresh: true
+        store_args:
+          kinds:
+            store: phrases
+            column: kind
+          doc_ids:
+            store: phrases
+            column: doc_id
+          groups:
+            store: phrases
+            column: group
         row_args:
-          doc_ids: doc_ids
-          groups: groups
+          cluster_ids: cluster_ids
           responsibilities: responsibilities
           topic_labels: topic_labels
           min_mass: min_mass
@@ -243,8 +257,9 @@ Address Part A. Document-weighted concern/benefit/condition mix and lens shares 
 This stage is **Address** of the Part A question. Access is a
 join of stores already assessed upstream.
 
-**Access.** Data: `_data/corpus/records.parquet` (phrases, `doc_ids`,
-kinds) joined to `_data/corpus/scores.yml` (lens responsibilities).
+**Access.** Data: `_data/corpus/scores.yml` (lens responsibilities) and the
+codebook, inherited from `04_grain`, with `_data/corpus/phrases.parquet`
+(document, format and kind of each phrase) read beside them.
 Writes `_data/corpus/part_a.yml` (type mix, lens mix, JSD).
 
 **Assess.** Documents with fewer phrases than **min mass** are

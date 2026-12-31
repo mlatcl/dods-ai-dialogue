@@ -2,23 +2,33 @@
 layout: referia
 permalink: /02_embed/
 # =============================================================================
-# Dialogue analysis — 02 embed and pack (theme space)
+# Dialogue analysis — 02 embed (theme space)
 # =============================================================================
 #
 # Embed is a different Address question from extract. Input is the extract
-# (_data/corpus/extracts.parquet). This page writes vectors onto those phrases and
-# packs records.parquet. phrases.yml is the Access explode of the extract
-# (text only). Compute: llm_embed_extraction_phrases.
+# (_data/corpus/extracts.parquet). This page adds a vector to each phrase and
+# saves one row per phrase, phrases.parquet. Compute: llm_embed_extraction_phrases.
 # =============================================================================
 
 referia_config_version: 2
-title: "AI dialogue formats — embed phrases, pack corpus"
+title: "AI dialogue formats — embed phrases"
 description: >
-  Address embeddings (+ Access explode and pack). Read the extract from
-  _data/corpus/extracts.parquet, embed those phrases, explode _data/corpus/phrases.yml,
-  pack _data/corpus/records.parquet for VQ. Extract is 02_extract.
+  Address embeddings (+ Access explode). Read the extract from
+  _data/corpus/extracts.parquet, embed those phrases, and save one row per
+  phrase to _data/corpus/phrases.parquet. Extract is 02_extract.
 date: 2026-10-29
 seq: 25
+
+# Units and their context come from 02_extract, along the chain.
+inherit:
+  directory: .
+  filename: 02_extract.md
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 display:
   layout: inline_list
@@ -31,38 +41,29 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
+# Vectors, one row per unit. extraction_phrases is read-only here, so Embed
+# writes a column of its own, and a later run does not pay for it again.
+cache:
   type: parquet
-  filename: extracts.parquet
-  directory: _data/corpus
+  filename: _embed_cache.parquet
+  directory: _data/02_embed
   index: unit_id
+  strict_columns: false
+  columns:
+    - embedded_phrases
 
-# Chunk identity for explode inherit and listing. Not the extract.
-data:
-  type: yaml
-  filename: chunks.yml
-  directory: _data/corpus
-  index: unit_id
-  select_columns:
-    - unit_id
-    - filename
-    - group
-    - format
-    - round
-    - session_type
-    - participant_id
-    - extract_text
-    - doc_id
-
-# Tall phrase table: Access reshape of 02_extract, not a new extract.
+# One row per phrase that has a vector. A save with nothing embedded keeps the
+# file that is there.
 output:
-  type: yaml
-  filename: phrases.yml
+  type: parquet
+  filename: phrases.parquet
   directory: _data/corpus
   index: phrase_id
   strict_columns: false
   explode:
-    field: extraction_phrases
+    field: embedded_phrases
+    index: phrase_id
+    drop_incomplete: true
     inherit:
       - unit_id
       - filename
@@ -75,6 +76,7 @@ output:
   columns:
     - phrase_id
     - phrase
+    - embedding
     - kind
     - chunk_id
     - doc_id
@@ -89,39 +91,20 @@ output:
     - session_type
     - participant_id
     - extract_text
-  omit_columns:
-    - embedding
 
-pack:
-  type: parquet
-  filename: records.parquet
-  directory: _data/corpus
-  index: Name
-  pack:
-    drop_incomplete: true
-    columns:
-      phrases: phrase
-      embeddings: embedding
-      doc_ids: doc_id
-      source_files: filename
-      groups: group
-      kinds: kind
-      unit_ids: unit_id
-      phrase_ids: phrase_id
-    index_value: corpus
+store_status: true
 
 viewer:
   - liquid: |
       ## Access / Assess / Address
 
       Nested loop on each unit: Access the extract, Address the
-      embedding, Access the pack.
+      embedding, Access the phrase table.
 
       **Access.** Data: `_data/corpus/extracts.parquet` from `02_extract` (nested
-      `extraction_phrases`), joined to chunk identity from
-      `_data/corpus/chunks.yml`. Save explodes `_data/corpus/phrases.yml` (one row per
-      phrase, no vectors) and packs `_data/corpus/records.parquet` (phrases and
-      embeddings).
+      `extraction_phrases`), with the units of `_data/corpus/chunks.yml`
+      inherited alongside. Save writes
+      `_data/corpus/phrases.parquet` (one row per phrase, with its embedding).
 
       **Assess.** None here. Quote support was assessed on `02_extract`.
       VQ coverage is `03_vq`.
@@ -142,11 +125,9 @@ viewer:
   - liquid: |
       ## Store status
 
-      **Input** `{% if store_status.input.exists %}{{ store_status.input.path }} · {{ store_status.input.n_rows }} rows{% else %}absent — run 02_extract Save.{% endif %}`
+      **Input** the extract inherited from `02_extract` (`_data/corpus/extracts.parquet`)
 
-      **Output** `{% if store_status.output.exists %}{{ store_status.output.path }}{% else %}absent — Save explodes phrases.yml.{% endif %}`
-
-      **Pack** `{% if store_status.pack.exists %}{{ store_status.pack.path }} · {{ store_status.pack.size_human }}{% else %}absent — Embed then Save writes records.parquet.{% endif %}`
+      **Output** `{% if store_status.output.exists %}{{ store_status.output.path }} · {{ store_status.output.size_human }}{% else %}absent — Embed then Save writes phrases.parquet{% endif %}`
 
       ## What this page is
 
@@ -155,12 +136,12 @@ viewer:
       have vectors. Check **Refresh embed** on the row to run a
       filled unit again. **Embed all** skips filled units.
       **Refresh all** overwrites every visible unit that has phrases,
-      including those already embedded. **Save** explodes
-      `phrases.yml` and packs `records.parquet`. Phrases without
-      embeddings are omitted from the pack; Save without Embed still
-      writes `phrases.yml` and keeps an existing pack.
+      including those already embedded. Use it after a new extract: a
+      stored vector is not marked when its phrase changes. **Save** writes
+      `phrases.parquet`. Phrases without embeddings are left out; Save with
+      nothing embedded keeps the existing file.
 
-      Pack `doc_id` is the conversation grain from `01_chunk`. Expand
+      `doc_id` is the conversation grain from `01_chunk`. Expand
       **Phrases** to read the text — do not paste quotes into git.
 
       LLM client diskcache is API-cost only.
@@ -168,13 +149,10 @@ viewer:
       **LLM diskcache** `{{ store_status.llm_diskcache.path }}` — {{ store_status.llm_diskcache.label }}
       {% endif %}
 
-review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
+execute:
+  - _embed
 
+review:
   - type: Section
     title: Embed parameters
     entries:
@@ -204,18 +182,18 @@ review:
             <p class="chrome-hint"><strong>Refresh all</strong> re-embeds
             every visible unit that has phrases, including ones already
             embedded. <strong>Reload embed</strong> discards unsaved
-            edits and re-reads the extract and packed stores.</p>
+            edits and re-reads the extract and saved vectors.</p>
       - type: PopulateButton
         field: _refresh_embed
         args:
           description: Refresh all
           skip_filled: false
           skip_empty: extraction_phrases
-          target: extraction_phrases
+          target: embedded_phrases
           filled_key: embedding
           compute: &embed_compute
             function: llm_embed_extraction_phrases
-            field: extraction_phrases
+            field: embedded_phrases
             refresh: true
             row_args:
               extraction_phrases: extraction_phrases
@@ -233,10 +211,12 @@ review:
       all: true
       once: true
       refresh_if: refresh_embed
+      batch: 200
+      concurrency: 8
       once_blocked: Already embedded. Check Refresh embed to run again.
       skip_empty: extraction_phrases
       filled_key: embedding
-      target: extraction_phrases
+      target: embedded_phrases
       requires: extraction_phrases
       compute: *embed_compute
 
@@ -253,20 +233,19 @@ review:
       description: Embed notes
 ---
 
-# AI dialogue formats — embed phrases, pack corpus
+# AI dialogue formats — embed phrases
 
-Address embeddings (+ Access explode and pack). Read the extract from _data/corpus/extracts.parquet, embed those phrases, explode _data/corpus/phrases.yml, pack _data/corpus/records.parquet for VQ. Extract is 02_extract.
+Address embeddings (+ Access explode). Read the extract from _data/corpus/extracts.parquet, embed those phrases, and save one row per phrase to _data/corpus/phrases.parquet. Extract is 02_extract.
 
 ## Access / Assess / Address
 
 Nested loop on each unit: Access the extract, Address the
-embedding, Access the pack.
+embedding, Access the phrase table.
 
 **Access.** Data: `_data/corpus/extracts.parquet` from `02_extract` (nested
-`extraction_phrases`), joined to chunk identity from
-`_data/corpus/chunks.yml`. Save explodes `_data/corpus/phrases.yml` (one row per
-phrase, no vectors) and packs `_data/corpus/records.parquet` (phrases and
-embeddings).
+`extraction_phrases`), with the units of `_data/corpus/chunks.yml`
+inherited alongside. Save writes
+`_data/corpus/phrases.parquet` (one row per phrase, with its embedding).
 
 **Assess.** None here. Quote support was assessed on `02_extract`.
 VQ coverage is `03_vq`.

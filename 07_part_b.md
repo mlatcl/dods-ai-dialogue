@@ -6,15 +6,14 @@ permalink: /07_part_b/
 # =============================================================================
 #
 # Document-weighted basis mix and experience / professional gaps by format.
-# Paper Table 2 analogue on the *current* grounds.yml from 07_grounds.
+# Paper Table 2 analogue on the *current* grounds.parquet from 07_grounds.
 # Coding stays on 07; this stage only aggregates.
 #
 # Stores
 # ------
 #   parameters  _data/07_part_b/parameters.yml
-#   input       _data/corpus/records.parquet  (one packed corpus row)
+#   input       _data/corpus/grounds.parquet  (basis, format, doc_id; inherited from 07_grounds)
 #   output      _data/corpus/part_b.yml
-# Wrapper reads _data/corpus/grounds.yml (basis, format, doc_id).
 # =============================================================================
 
 referia_config_version: 2
@@ -23,7 +22,7 @@ description: >
   Address Part B headlines. Document-weighted basis mix by format and
   the experience / professional gaps, with cluster-bootstrap intervals.
   Same estimator as the package 04_part_b tables on this study's
-  grounds.yml — not a replay of Jess's 17.7 vs 4.1 extract grain.
+  grounds.parquet — not a replay of Jess's 17.7 vs 4.1 extract grain.
 date: 2026-11-02
 seq: 75
 
@@ -37,24 +36,24 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
-  type: parquet
-  filename: records.parquet
-  directory: _data/corpus
-  index: Name
-
-# CIP-0024 Class B sidecar — phrase grain; not joined onto corpus Name.
-grounds:
-  type: yaml
-  filename: grounds.yml
-  directory: _data/corpus
-  index: phrase_id
+# Coded points come from 07_grounds, along the chain.
+inherit:
+  directory: .
+  filename: 07_grounds.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 output:
   type: yaml
   filename: part_b.yml
   directory: _data/corpus
   index: Name
+  select: corpus
   strict_columns: false
   columns:
     - basis_mix
@@ -62,7 +61,8 @@ output:
     - basis_mix_md
     - experience_gap_md
     - n_docs
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -71,9 +71,9 @@ viewer:
       This stage is **Address** of the Part B share question. Coding
       stays on `07_grounds`; this page only aggregates.
 
-      **Access.** Data: `_data/corpus/grounds.yml` — one row per
+      **Access.** Data: `_data/corpus/grounds.parquet` — one row per
       extracted point with `basis`, `format`, `doc_id` (and ids),
-      reached via the packed corpus row. Writes
+      inherited from `07_grounds`. Writes
       `_data/corpus/part_b.yml`.
 
       **Assess.** No new quality screen here. The codes are taken as
@@ -96,7 +96,7 @@ viewer:
       bases: `personal_experience`, `others_experience`,
       `professional_knowledge`, `principle`, `public_example`,
       `project_materials`, `unclear`. Save on 07 explodes those labels
-      into `grounds.yml`. This stage only *reads* those labels.
+      into `grounds.parquet`. This stage only *reads* those labels.
 
       **Unit of analysis.** The extract point is the coding unit; the
       **document** (`doc_id`) is the sampling unit. Long documents with
@@ -169,6 +169,7 @@ viewer:
   - type: PopulateButton
     field: _run_part_b
     args:
+      grain: corpus
       description: Compute Part B shares
       target: experience_gap_md
       compute: &part_b_compute
@@ -180,6 +181,10 @@ viewer:
           - experience_gap_md
           - n_docs
         refresh: true
+        column_args:
+          bases: basis
+          groups: format
+          doc_ids: doc_id
         row_args:
           n_boot: n_boot
           seed: seed
@@ -190,9 +195,6 @@ viewer:
 review:
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: run_basis_share_compare
         field:
           - basis_mix
@@ -201,6 +203,10 @@ review:
           - experience_gap_md
           - n_docs
         refresh: true
+        column_args:
+          bases: basis
+          groups: format
+          doc_ids: doc_id
         row_args:
           n_boot: n_boot
           seed: seed
@@ -246,16 +252,16 @@ review:
 
 # AI dialogue formats — Part B shares
 
-Address Part B headlines. Document-weighted basis mix by format and the experience / professional gaps, with cluster-bootstrap intervals. Same estimator as the package 04_part_b tables on this study's grounds.yml — not a replay of Jess's 17.7 vs 4.1 extract grain.
+Address Part B headlines. Document-weighted basis mix by format and the experience / professional gaps, with cluster-bootstrap intervals. Same estimator as the package 04_part_b tables on this study's grounds.parquet — not a replay of Jess's 17.7 vs 4.1 extract grain.
 
 ## Access / Assess / Address
 
 This stage is **Address** of the Part B share question. Coding
 stays on `07_grounds`; this page only aggregates.
 
-**Access.** Data: `_data/corpus/grounds.yml` — one row per
-extracted point with `basis`, `format`, `doc_id`, reached via the
-packed corpus row. Writes `_data/corpus/part_b.yml`.
+**Access.** Data: `_data/corpus/grounds.parquet` — one row per
+extracted point with `basis`, `format`, `doc_id`, inherited
+from `07_grounds`. Writes `_data/corpus/part_b.yml`.
 
 **Assess.** No new quality screen. Codes are taken from 07.
 Bootstrap intervals are the estimator, not a check on
@@ -272,7 +278,7 @@ published figure without saying so.
 
 **Where classification happens.** Not here. On `07_grounds`,
 `llm_classify_grounds` assigns each extract point to one of seven
-evidential bases. Save explodes `grounds.yml`. This stage only
+evidential bases. Save explodes `grounds.parquet`. This stage only
 reads those labels.
 
 **Unit of analysis.** Point = coding unit; **document** (`doc_id`) =

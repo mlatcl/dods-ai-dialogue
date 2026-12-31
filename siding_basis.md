@@ -5,7 +5,7 @@ permalink: /siding_basis/
 # Dialogue analysis — siding: Part B basis reconstruction (CIP-001F)
 # =============================================================================
 #
-# Not a numbered pipeline stage. Joins _data/corpus/grounds.yml onto phrases.yml;
+# Not a numbered pipeline stage. Reads _data/corpus/grounds.parquet;
 # writes _data/corpus/basis_check.yml. Does not change 07_grounds coding.
 # =============================================================================
 
@@ -30,32 +30,24 @@ parameters:
   index: index
   select: dialogue-v1
 
-# Tiny one-row store. Do not load records.parquet (embeddings) for this check.
-input:
-  type: yaml
-  filename: constants.yml
-  directory: _data/corpus
-  index: index
-  select: dialogue-v1
-
-# CIP-0024 Class B
-phrases:
-  type: yaml
-  filename: phrases.yml
-  directory: _data/corpus
-  index: phrase_id
-
-grounds:
-  type: yaml
-  filename: grounds.yml
-  directory: _data/corpus
-  index: phrase_id
+# Coded points come from 07_grounds, along the chain.
+inherit:
+  directory: .
+  filename: 07_grounds.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 output:
   type: yaml
   filename: basis_check.yml
   directory: _data/corpus
   index: index
+  select: dialogue-v1
   strict_columns: false
   columns:
     - basis_check
@@ -64,7 +56,8 @@ output:
     - basis_flags
     - basis_check_md
     - n_basis_phrases
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -73,8 +66,8 @@ viewer:
       Siding: Access 07 codes, Assess whether experience vs rest is
       recoverable from quote plus phrase. Not in the paper.
 
-      **Access.** Data: `_data/corpus/grounds.yml` joined to `_data/corpus/phrases.yml`
-      by `phrase_id`. Does not load the embedding pack. Writes
+      **Access.** Data: `_data/corpus/grounds.parquet` (each coded point with its phrase
+      and quote), inherited from `07_grounds`. Does not load the embeddings. Writes
       `_data/corpus/basis_check.yml`. Run 07 Classify all + Save first.
 
       **Assess.** Five-fold linear reconstruction. Default label is
@@ -102,8 +95,7 @@ viewer:
       ## What this page is
 
       A **siding**, not stage 12. This page does **not** load the
-      embedding pack. **Run the check** joins `grounds.yml` onto
-      `phrases.yml` by `phrase_id`.
+      embeddings. **Run the check** reads `grounds.parquet`.
 
       Default question is the paper's: can a linear model recover
       **experience vs rest** from the point's **quote plus phrase**?
@@ -113,7 +105,7 @@ viewer:
       some signal. Keep seven-way as a diagnostic of dump classes.
 
       **Run 07_grounds Classify all + Save first.** A one-row
-      `grounds.yml` is a single Classify, not the unit-level coding.
+      `grounds.parquet` is a single Classify, not the unit-level coding.
       Chance is **balanced accuracy versus 0.5**, not raw accuracy
       versus the 86% `other` majority. A 0.79 vs 0.50 run is above
       chance even if accuracy sits next to majority. Quote-plus-unit
@@ -125,6 +117,7 @@ viewer:
   - type: PopulateButton
     field: _run_basis_check
     args:
+      grain: corpus
       description: Run 5-fold experience check
       target: basis_check_md
       compute: &basis_compute
@@ -137,6 +130,15 @@ viewer:
           - basis_check_md
           - n_basis_phrases
         refresh: true
+        column_args:
+          phrases: phrase
+          groups: format
+          doc_ids: doc_id
+          phrase_ids: phrase_id
+          verified: verified
+          kinds: basis
+          quotes: quote
+          unit_texts: extract_text
         row_args:
           n_folds: n_folds
           seed: seed
@@ -151,12 +153,6 @@ viewer:
           verified_only: verified_only
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Dropdown
     field: label_mode
     args:
@@ -211,8 +207,8 @@ Assess 07 experience-code consistency (siding Address). Off the main line. Five-
 Siding: Access 07 codes, Assess whether experience vs rest is
 recoverable from quote plus phrase. Not in the paper.
 
-**Access.** Data: `_data/corpus/grounds.yml` joined to `_data/corpus/phrases.yml`
-by `phrase_id`. Does not load the embedding pack. Writes
+**Access.** Data: `_data/corpus/grounds.parquet` (each coded point with its phrase
+and quote), inherited from `07_grounds`. Does not load the embeddings. Writes
 `_data/corpus/basis_check.yml`. Run 07 Classify all + Save first.
 
 **Assess.** Five-fold linear reconstruction. Default label is

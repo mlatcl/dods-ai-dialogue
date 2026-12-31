@@ -5,7 +5,7 @@ permalink: /05_distance/
 # Dialogue analysis — 05 document distance (steps 10–12)
 # =============================================================================
 #
-# CIP-0016: run_document_distance_analysis. Reads packed corpus + grain scores from
+# CIP-0016: run_document_distance_analysis. Reads phrases + grain scores from
 # shared _data/corpus/. Writes P, EMD, MDS, tests, and Plotly specs to
 # document_distance.yml. Click bindings write selected_doc to output.
 # Knobs (group_field, min_mass, n_perm, seed) live in _data/05_distance/parameters.yml, not cache.
@@ -32,36 +32,31 @@ parameters:
   index: index
   select: dialogue-v1
 
-# Packed corpus row (phrases, embeddings, doc_ids) from 02_embed.
-input:
-  type: parquet
-  filename: records.parquet
-  directory: _data/corpus
-  index: Name
+# Lenses and the codebook come from 04_grain, along the chain.
+inherit:
+  directory: .
+  filename: 04_grain.md
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
-# Grain catalogue — named store, not a sidecar. Joined on the corpus Name.
-# Key is "data" (lynguine input type). referia forbids both "scores" and "output".
-data:
-  type: yaml
-  filename: scores.yml
+# Phrases in the order of cluster_ids: a different grain, read beside the lenses.
+phrases:
+  type: parquet
+  filename: phrases.parquet
   directory: _data/corpus
-  index: Name
+  index: phrase_id
+  select_columns:
+    - phrase_id
+    - embedding
+    - doc_id
+    - group
 
 # Do not use a ``documents:`` store here. That key is reserved for
-# generate-document actions (Create docx / Create yaml). Group labels
-# already sit on the packed corpus row (``groups`` from 02_embed).
-# CIP-0024: optional fillers for VQ ids / chapter titles.
-codebook:
-  type: parquet
-  filename: codebook.parquet
-  directory: _data/corpus
-  index: Name
-
-roster:
-  type: yaml
-  filename: documents.yml
-  directory: _data/corpus
-  index: Name
+# generate-document actions (Create docx / Create yaml).
 
 output:
   type: yaml
@@ -88,8 +83,9 @@ output:
     - chapter_lens_radar_spec
     - ground_cost_heatmap_spec
     - selected_doc
-    - store_status
   strict_columns: false
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -98,8 +94,8 @@ viewer:
       Nested loop: Access document histograms, Assess extra geometry
       on `P`. The paper's Address of format similarity is `06_compare`.
 
-      **Access.** Data: `_data/corpus/records.parquet` (packed phrases) joined
-      to `_data/corpus/scores.yml` (grain). Each document becomes a histogram
+      **Access.** Data: `_data/corpus/scores.yml` (grain) and the codebook, inherited from
+      `04_grain`, with `_data/corpus/phrases.parquet` read beside them. Each document becomes a histogram
       over current lenses (`P`, phrase-level `QR` summed and
       normalised). Thin documents (below **min mass**) are dropped.
       Writes `_data/corpus/document_distance.yml`.
@@ -157,7 +153,7 @@ viewer:
       Classical
       [multidimensional scaling](https://en.wikipedia.org/wiki/Multidimensional_scaling)
       then draws a 2-D map whose Euclidean distances approximate EMD.
-      Colour on the scatter is **format** (packed `group`). Click a
+      Colour on the scatter is **format** (`group`). Click a
       point to pin that document.
 
       {% if selected_doc %}
@@ -217,12 +213,20 @@ viewer:
           - chapter_lens_radar_spec
           - ground_cost_heatmap_spec
         refresh: true
+        store_args:
+          embeddings:
+            store: phrases
+            column: embedding
+          doc_ids:
+            store: phrases
+            column: doc_id
+          groups:
+            store: phrases
+            column: group
         row_args:
-          embeddings: embeddings
-          doc_ids: doc_ids
           responsibilities: responsibilities
+          cluster_ids: cluster_ids
           topic_labels: topic_labels
-          groups: groups
           group_field: group_field
           min_mass: min_mass
           n_perm: n_perm
@@ -334,9 +338,6 @@ viewer:
 review:
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: run_document_distance_analysis
         field:
           - P
@@ -358,12 +359,20 @@ review:
           - chapter_lens_radar_spec
           - ground_cost_heatmap_spec
         refresh: true
+        store_args:
+          embeddings:
+            store: phrases
+            column: embedding
+          doc_ids:
+            store: phrases
+            column: doc_id
+          groups:
+            store: phrases
+            column: group
         row_args:
-          embeddings: embeddings
-          doc_ids: doc_ids
           responsibilities: responsibilities
+          cluster_ids: cluster_ids
           topic_labels: topic_labels
-          groups: groups
           group_field: group_field
           min_mass: min_mass
           n_perm: n_perm
@@ -374,7 +383,7 @@ review:
   - type: Dropdown
     field: group_field
     args:
-      description: Colour MDS by packed format (group)
+      description: Colour MDS by format (group)
       options:
         - group
 
@@ -456,8 +465,8 @@ Access of document × lens histograms `P`, then extra Assess geometry (EMD / MDS
 Nested loop: Access document histograms, Assess extra geometry
 on `P`. The paper's Address of format similarity is `06_compare`.
 
-**Access.** Data: `_data/corpus/records.parquet` (packed phrases) joined
-to `_data/corpus/scores.yml` (grain). Each document becomes a histogram
+**Access.** Data: `_data/corpus/scores.yml` (grain) and the codebook, inherited from
+`04_grain`, with `_data/corpus/phrases.parquet` read beside them. Each document becomes a histogram
 over current lenses (`P`, phrase-level `QR` summed and
 normalised). Thin documents (below **min mass**) are dropped.
 Writes `_data/corpus/document_distance.yml`.

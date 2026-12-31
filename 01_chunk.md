@@ -48,6 +48,7 @@ input:
   filename: documents.yml
   directory: _data/corpus
   index: Name
+  mapping: {}
 
 # Step 2 — list-in-one-field on the document row (CIP-0013 contract).
 cache:
@@ -59,7 +60,6 @@ cache:
   strict_columns: false
   columns:
     - units
-    - store_status
 
 # Step 3 — tall chunk table. Explode is Access IO, not an in-memory frame.
 output:
@@ -114,6 +114,8 @@ output:
     - text_layer
     - recogniser_score
     - recogniser_rationale
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -178,13 +180,10 @@ viewer:
       workshops so later stages weight **110 conversations + 38
       transcripts**, not the two dump files (see `GAP.md`).
 
-review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
+execute:
+  - _segment
 
+review:
   # segment_dialogue_units — vongole CIP-0006 Wave 2 B (lynguine CIP-0020).
   - type: PopulateButton
     field: _segment

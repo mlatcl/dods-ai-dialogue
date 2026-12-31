@@ -99,12 +99,18 @@ from fastapi.testclient import TestClient
 from referia.web.app import create_app
 
 root = Path(%r)
-assert (root / "_data/corpus/records.parquet").is_file(), "missing smoke records.parquet"
+assert (root / "_data/corpus/phrases.parquet").is_file(), "missing smoke phrases.parquet"
 app = create_app(root=str(root), urls="permalink")
 with TestClient(app) as client:
-    # 06_compare precomputes lens mix and needs a real responsibilities
-    # matrix; smoke only opens pages that load on the empty pack.
-    for path in ("/", "/01_chunk/", "/07_part_b/"):
+    # Every page, on the synthetic corpus: a page whose compute lacks an input
+    # returns 503 here.
+    stages = sorted(
+        p.stem
+        for p in root.glob("*.md")
+        if p.stem[:2].isdigit() or p.stem.startswith("siding_")
+    )
+    assert len(stages) >= 17, stages
+    for path in ("/", *(f"/{stage}/" for stage in stages)):
         resp = client.get(path)
         if resp.status_code != 200:
             errors = client.get("/errors")

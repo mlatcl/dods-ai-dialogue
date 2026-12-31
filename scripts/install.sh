@@ -77,9 +77,9 @@ fi
 VER="$("$PYTHON" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
 MAJOR="${VER%%.*}"
 MINOR="${VER#*.}"
-if [[ "$MAJOR" -lt 3 || ( "$MAJOR" -eq 3 && "$MINOR" -lt 11 ) ]]; then
-  echo "error: Referia needs Python 3.11 or higher (found $VER via $PYTHON)." >&2
-  echo "Install a newer Python and re-run, e.g. --python python3.12" >&2
+if [[ "$MAJOR" -lt 3 || ( "$MAJOR" -eq 3 && "$MINOR" -lt 12 ) ]]; then
+  echo "error: Referia needs Python 3.12 or higher (found $VER via $PYTHON)." >&2
+  echo "Install a newer Python and re-run, e.g. --python python3.13" >&2
   exit 1
 fi
 echo "Using $PYTHON ($VER)"
@@ -101,17 +101,11 @@ source .venv/bin/activate
 python --version
 python -m pip install --upgrade pip
 echo "Installing $REFERIA_SPEC"
-python -m pip install "$REFERIA_SPEC"
-# Wave 2 segment/extract admissions (CIP-0006); referia requires >=0.1.0a9.
-python -m pip install --upgrade 'vongole>=0.1.0a9'
-# referia CIP-0029 accepts lynguine DI kwargs; track lynguine main (frontmatter
-# + CIP-0021 composition). a8: named_store_status(interface=None) and
-# run_basis_share_compare(bases=None) for empty smoke packs.
-python -m pip install --upgrade --force-reinstall --no-deps \
+# One command, so that pip resolves the three together. referia needs a newer
+# vongole than PyPI has, and 10_sequence calls a function that is only on main.
+python -m pip install --upgrade "$REFERIA_SPEC" \
+  'vongole @ git+https://github.com/lawrennd/vongole.git@main' \
   'lynguine @ git+https://github.com/lawrennd/lynguine.git@main'
-# lynguine still imports liquid.filter (python-liquid 2.x). Unconstrained
-# installs can pull 3.0 and break seed_dummies / referia at import time.
-python -m pip install 'python-liquid>=2,<3'
 
 if [[ ! -f local.yml || "$FORCE_LOCAL" -eq 1 ]]; then
   cp local.example.yml local.yml

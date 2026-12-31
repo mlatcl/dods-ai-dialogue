@@ -16,10 +16,10 @@ permalink: /02_extract/
 # ------
 #   constants     _data/corpus/constants.yml
 #   parameters    _data/02_extract/parameters.yml
-#   input         _data/corpus/chunks.yml
+#   input         _data/corpus/chunks.yml        (inherited from 01_chunk)
 #   output        _data/corpus/extracts.parquet   (unit grain: payload + phrases)
-# 07_grounds joins this parquet (not a yaml.gz). 02_embed reads it, embeds,
-# explodes phrases.yml, and packs records.parquet.
+# 02_embed and 07_grounds inherit this page. 02_embed adds the vectors and
+# writes phrases.parquet.
 # LLMManager diskcache is API-cost only.
 # =============================================================================
 
@@ -29,9 +29,21 @@ description: >
   Address extract (+ Assess quote_support). LLM-extract short concern /
   benefit / condition phrases from each unit (paper-faithful prompt in
   _data/02_extract/parameters.yml). Output is _data/corpus/extracts.parquet, unit grain.
-  Embed and pack are 02_embed.
+  Embed is 02_embed.
 date: 2026-10-29
 seq: 20
+
+# Units and their context come from 01_chunk, along the chain.
+inherit:
+  directory: .
+  filename: 01_chunk.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 display:
   layout: inline_list
@@ -51,12 +63,6 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
-  type: yaml
-  filename: chunks.yml
-  directory: _data/corpus
-  index: unit_id
-
 # Unit-grained extract. Same index as chunks so Extract stays on units
 # after Save. Not a cache: this is the Part A content product.
 output:
@@ -68,10 +74,11 @@ output:
   columns:
     - extraction_payload
     - extraction_phrases
-    - store_status
   omit_nested_keys:
     extraction_phrases:
       - embedding
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -84,7 +91,7 @@ viewer:
       `01_chunk`). Loaded as listing rows. Extract writes
       `_data/corpus/extracts.parquet` (one row per unit: payload and nested
       `extraction_phrases`). That parquet is the extract. 07 joins it.
-      02_embed reads it. The tall `phrases.yml` table is an Access
+      02_embed reads it. The tall `phrases.parquet` table is an Access
       reshape on 02_embed Save, not a second extract.
 
       **Assess.** Fuzzy match of each supporting quote against the unit
@@ -142,13 +149,10 @@ viewer:
       **LLM diskcache** `{{ store_status.llm_diskcache.path }}` — {{ store_status.llm_diskcache.label }}
       {% endif %}
 
-review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
+execute:
+  - _extract
 
+review:
   - type: Section
     title: Extract parameters
     entries:
@@ -258,6 +262,8 @@ review:
       all: true
       once: true
       refresh_if: refresh_extract
+      batch: 50
+      concurrency: 8
       once_blocked: Already extracted. Check Refresh extract to run again.
       target: extraction_payload
       compute: *extract_compute
@@ -277,7 +283,7 @@ review:
 
 # AI dialogue formats — extract phrases
 
-Address extract (+ Assess quote_support). LLM-extract short concern / benefit / condition phrases from each unit (paper-faithful prompt in _data/02_extract/parameters.yml). Output is _data/corpus/extracts.parquet, unit grain. Embed and pack are 02_embed.
+Address extract (+ Assess quote_support). LLM-extract short concern / benefit / condition phrases from each unit (paper-faithful prompt in _data/02_extract/parameters.yml). Output is _data/corpus/extracts.parquet, unit grain. Embed is 02_embed.
 
 ## Access / Assess / Address
 
@@ -288,7 +294,7 @@ Assess the quote.
 `01_chunk`). Loaded as listing rows. Extract writes
 `_data/corpus/extracts.parquet` (one row per unit: payload and nested
 `extraction_phrases`). That parquet is the extract. 07 joins it.
-02_embed reads it. The tall `phrases.yml` table is an Access
+02_embed reads it. The tall `phrases.parquet` table is an Access
 reshape on 02_embed Save, not a second extract.
 
 **Assess.** Fuzzy match of each supporting quote against the unit

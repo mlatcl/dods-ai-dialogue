@@ -30,38 +30,36 @@ parameters:
   index: index
   select: dialogue-v1
 
-# Tiny one-row store. Do not load records.parquet (embeddings) for this check.
-input:
-  type: yaml
-  filename: constants.yml
-  directory: _data/corpus
-  index: index
-  select: dialogue-v1
+# Lenses and the codebook come from 04_grain, along the chain.
+inherit:
+  directory: .
+  filename: 04_grain.md
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
-# CIP-0024 Class B (grain ≠ Name; do not use data: scores here).
+# Phrases in the order of cluster_ids: a different grain, read beside the lenses.
 phrases:
-  type: yaml
-  filename: phrases.yml
+  type: parquet
+  filename: phrases.parquet
   directory: _data/corpus
   index: phrase_id
-
-grain:
-  type: yaml
-  filename: scores.yml
-  directory: _data/corpus
-  index: Name
-
-codebook:
-  type: parquet
-  filename: codebook.parquet
-  directory: _data/corpus
-  index: Name
+  select_columns:
+    - phrase_id
+    - phrase
+    - group
+    - doc_id
+    - verified
 
 output:
   type: yaml
   filename: lens_check.yml
   directory: _data/corpus
   index: index
+  select: dialogue-v1
   strict_columns: false
   columns:
     - lens_check
@@ -70,7 +68,8 @@ output:
     - lens_flags
     - lens_check_md
     - n_lens_phrases
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -79,9 +78,9 @@ viewer:
       Siding: Access phrase text and hard QR labels, Assess whether
       lenses are lexical. Not in the paper.
 
-      **Access.** Data: `_data/corpus/phrases.yml` plus hard lens = argmax of
+      **Access.** Data: `_data/corpus/phrases.parquet` plus hard lens = argmax of
       phrase-level `QR` from the current grain. Does not load the
-      embedding pack. Writes `_data/corpus/lens_check.yml`.
+      embeddings. Writes `_data/corpus/lens_check.yml`.
 
       **Assess.** Five-fold BoW reconstruction of that hard label.
       Near-chance means the lenses are geometry, not cue words.
@@ -109,8 +108,8 @@ viewer:
       ## What this page is
 
       A **siding**, not stage 12. This page does **not** load the
-      embedding pack. **Run lens check** takes phrase text from
-      `phrases.yml` and a **hard** lens per phrase: argmax of `QR`
+      embeddings. **Run lens check** takes phrase text from
+      `phrases.parquet` and a **hard** lens per phrase: argmax of `QR`
       (codebook cell → grain responsibilities). It does **not** score
       the Name strings you typed in 04_grain.
 
@@ -139,7 +138,26 @@ viewer:
           - lens_check_md
           - n_lens_phrases
         refresh: true
+        store_args:
+          phrases:
+            store: phrases
+            column: phrase
+          groups:
+            store: phrases
+            column: group
+          doc_ids:
+            store: phrases
+            column: doc_id
+          phrase_ids:
+            store: phrases
+            column: phrase_id
+          verified:
+            store: phrases
+            column: verified
         row_args:
+          responsibilities: responsibilities
+          cluster_ids: cluster_ids
+          topic_labels: topic_labels
           n_folds: n_folds
           seed: seed
           model: model
@@ -151,12 +169,6 @@ viewer:
           verified_only: verified_only
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Dropdown
     field: model
     args:
@@ -199,9 +211,9 @@ Assess hard-lens lexicality (siding Address). Off the main line. Five-fold bag-o
 Siding: Access phrase text and hard QR labels, Assess whether
 lenses are lexical. Not in the paper.
 
-**Access.** Data: `_data/corpus/phrases.yml` plus hard lens = argmax of
+**Access.** Data: `_data/corpus/phrases.parquet` plus hard lens = argmax of
 phrase-level `QR` from the current grain. Does not load the
-embedding pack. Writes `_data/corpus/lens_check.yml`.
+embeddings. Writes `_data/corpus/lens_check.yml`.
 
 **Assess.** Five-fold BoW reconstruction of that hard label.
 Near-chance means the lenses are geometry, not cue words.

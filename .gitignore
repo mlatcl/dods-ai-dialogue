@@ -36,6 +36,12 @@ _data/corpus/*
 **/_listing_scores.yml
 **/*_cache.yml.gz
 
+# Run records and copies of the stores
+_runs/
+_snapshots/
+_variants/
+.referia-run/
+
 # Notebooks with run outputs
 **/.ipynb_checkpoints/
 **/assessment.ipynb

@@ -19,7 +19,7 @@ permalink: /04_grain/
 # Stores
 # ------
 #   parameters  _data/04_grain/parameters.yml         (σ², EM, n_exemplars, lens_weight)
-#   input       _data/corpus/codebook.parquet (VQ centroids; CIP-001A)
+#   input       _data/corpus/codebook.parquet (inherited from 03_vq)
 #   output      _data/corpus/scores.yml       (R, planes, labels, cluster_ids)
 # No named cache: seed fit writes output. Skip-if-R-present also requires
 # R rows == codebook m (leftover phrase-level scores do not skip).
@@ -35,6 +35,18 @@ description: >
 date: 2026-10-22
 seq: 40
 
+# The codebook comes from 03_vq, along the chain.
+inherit:
+  directory: .
+  filename: 03_vq.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
+
 display:
   layout: side_by_side
 
@@ -45,11 +57,6 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
-  type: parquet
-  index: Name
-  filename: codebook.parquet
-  directory: _data/corpus
 output:
   type: yaml
   index: Name
@@ -71,8 +78,8 @@ output:
     - pending_proposal
     - split_undo
     - notes
-    - cluster_ids
-    - vq_mass
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -118,7 +125,7 @@ viewer:
 
       **Parameters** `{% if store_status.parameters.exists %}{{ store_status.parameters.path }}{% else %}absent — _data/04_grain/parameters.yml{% endif %}`
 
-      **Input** `{% if store_status.input.exists %}{{ store_status.input.path }} · {{ store_status.input.size_human }}{% else %}absent — run 03_vq{% endif %}`
+      **Input** the codebook inherited from `03_vq` (`_data/corpus/codebook.parquet`)
 
       **Output** `{% if store_status.output.exists %}{{ store_status.output.path }} · {{ store_status.output.mtime }} · {{ store_status.output.size_human }}{% else %}absent — seed fit writes scores.yml{% endif %}`
 
@@ -279,7 +286,7 @@ viewer:
           sigma2: sigma2
           sigma2_mode: sigma2_mode
           em_accept: em_accept
-          seed: seed
+          seed: grain_seed
           kmeans_init: kmeans_init
           kmeans_n_init: kmeans_n_init
           kmeans_max_iter: kmeans_max_iter
@@ -318,7 +325,7 @@ viewer:
           sigma2: sigma2
           sigma2_mode: sigma2_mode
           em_accept: em_accept
-          seed: seed
+          seed: grain_seed
           kmeans_init: kmeans_init
           kmeans_n_init: kmeans_n_init
           kmeans_max_iter: kmeans_max_iter
@@ -329,13 +336,13 @@ viewer:
         args:
           force_refit: true
 
+# Lens splits are confirmed by hand, and a refit would overwrite them.
+execute: []
+
 review:
   # Step 7 — seed k=1 if scores are empty (CIP-0015). Field check, not a checkpoint.
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: subject_grain_fit
         field:
           - responsibilities
@@ -355,7 +362,7 @@ review:
           sigma2: sigma2
           sigma2_mode: sigma2_mode
           em_accept: em_accept
-          seed: seed
+          seed: grain_seed
           kmeans_init: kmeans_init
           kmeans_n_init: kmeans_n_init
           kmeans_max_iter: kmeans_max_iter
@@ -374,16 +381,6 @@ review:
         args:
           k: 1
           force_refit: false
-      - function: identity
-        field: cluster_ids
-        refresh: true
-        row_args:
-          input: cluster_ids
-      - function: identity
-        field: vq_mass
-        refresh: true
-        row_args:
-          input: vq_mass
       # subject_grain_ensure_seed_names — stay C (lynguine CIP-0020).
       # Call Compute._subject_grain_ensure_seed_names from a notebook / driver.
 

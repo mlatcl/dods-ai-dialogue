@@ -6,7 +6,7 @@
   n_exemplars: 8
   cluster_method: mppca
   n_clusters: 8
-  seed: 42
+  grain_seed: 42
   kmeans_init: k-means++
   kmeans_n_init: 10
   kmeans_max_iter: 300

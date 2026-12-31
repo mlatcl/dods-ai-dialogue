@@ -6,7 +6,7 @@ permalink: /07_grounds/
 # =============================================================================
 #
 # One LLM JSON call per unit over that unit's extracted points. Explode to
-# _data/corpus/grounds.yml. Layout is inline_list (CIP-0020): first GET paints
+# _data/corpus/grounds.parquet. Layout is inline_list (CIP-0020): first GET paints
 # list_page_size rows, then Load more / scroll. Classify all still loops
 # the full working set (CIP-0021 batches). Save even if HTMX fails.
 #
@@ -16,7 +16,7 @@ permalink: /07_grounds/
 #   input       _data/corpus/chunks.yml
 #   data        _data/corpus/extracts.parquet  (extraction_phrases from 02_extract)
 #   cache       _data/07_grounds/_grounds_cache.yml.gz
-#   output      _data/corpus/grounds.yml
+#   output      _data/corpus/grounds.parquet
 # Access join on unit_id. row_args maps extraction_phrases → points.
 # =============================================================================
 
@@ -29,6 +29,17 @@ description: >
   4.1%) are computed on 07_part_b from this store.
 date: 2026-10-29
 seq: 70
+
+# Units and their context come from 02_extract, along the chain.
+inherit:
+  directory: .
+  filename: 02_extract.md
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 display:
   layout: inline_list
@@ -43,34 +54,6 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
-  type: yaml
-  filename: chunks.yml
-  directory: _data/corpus
-  index: unit_id
-  select_columns:
-    - unit_id
-    - extract_text
-    - context
-    - filename
-    - group
-    - format
-    - round
-    - session_type
-    - participant_id
-    - doc_id
-
-# Unit-grained extract from 02_extract (output, not a cache).
-# Phrase-grained phrases.yml is the 02_embed explode.
-data:
-  type: parquet
-  filename: extracts.parquet
-  directory: _data/corpus
-  index: unit_id
-  # unit_id is the parquet index, not a column — do not list it in select_columns.
-  select_columns:
-    - extraction_phrases
-
 cache:
   type: yaml
   filename: _grounds_cache.yml.gz
@@ -81,16 +64,18 @@ cache:
   columns:
     - grounds_payload
     - grounds
-    - store_status
 
 output:
-  type: yaml
-  filename: grounds.yml
+  type: parquet
+  filename: grounds.parquet
   directory: _data/corpus
   index: phrase_id
   strict_columns: false
   explode:
     field: grounds
+    # A save with nothing classified keeps the file that is there.
+    drop_incomplete: true
+    incomplete_field: basis
     inherit:
       - unit_id
       - filename
@@ -100,16 +85,24 @@ output:
       - session_type
       - participant_id
       - doc_id
+      - extract_text
   columns:
     - phrase_id
     - phrase
     - kind
     - quote
+    - quote_support
+    - verified
     - basis
     - unit_id
     - doc_id
+    - group
     - format
     - round
+    - session_type
+    - extract_text
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -121,7 +114,7 @@ viewer:
       **Access.** Data: `_data/corpus/chunks.yml` (units) joined on `unit_id`
       to `_data/corpus/extracts.parquet` (`extraction_phrases` from `02_extract`).
       Classify writes `_grounds_cache.yml.gz`. Save explodes
-      `_data/corpus/grounds.yml` (one row per point: `phrase_id`, `basis`,
+      `_data/corpus/grounds.parquet` (one row per point: `phrase_id`, `basis`,
       `kind`, `format`, `doc_id`).
 
       **Assess.** Units with 0 points are not sent to the model
@@ -161,7 +154,7 @@ viewer:
 
       **Cache** `{% if store_status.cache.exists %}{{ store_status.cache.path }} · {{ store_status.cache.n_rows }} rows{% else %}absent — Classify writes _grounds_cache.yml.gz{% endif %}`
 
-      **Output** `{% if store_status.output.exists %}{{ store_status.output.path }}{% else %}absent — Save explodes grounds.yml{% endif %}`
+      **Output** `{% if store_status.output.exists %}{{ store_status.output.path }}{% else %}absent — Save explodes grounds.parquet{% endif %}`
 
   - liquid: |
       ## What this page is
@@ -189,21 +182,18 @@ viewer:
       Remaining units still need Classify. **Refresh all** (Cache, at
       the top) overwrites every working unit that has points, including
       those already classified. **Save** even if HTMX says the request
-      failed. Save explodes `grounds.yml` (one row per point). A
-      one-row `grounds.yml` means a single Classify, not Classify all.
+      failed. Save explodes `grounds.parquet` (one row per point). A
+      one-row `grounds.parquet` means a single Classify, not Classify all.
 
       Paper headline **experience 17.7% vs 4.1%** is a document-weighted
       share of these codes, computed on **07_part_b** from
-      `grounds.yml` — not shown on this coding page, and not from
+      `grounds.parquet` — not shown on this coding page, and not from
       04_grain.
 
-review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
+execute:
+  - _classify
 
+review:
   - type: Section
     title: Grounds parameters
     entries:
@@ -269,6 +259,8 @@ review:
       all: true
       once: true
       refresh_if: refresh_classification
+      batch: 50
+      concurrency: 8
       once_blocked: Already classified. Check Refresh classification to run again.
       skip_empty: extraction_phrases
       target: grounds_payload
@@ -297,7 +289,7 @@ grounding code, Access the exploded store.
 **Access.** Data: `_data/corpus/chunks.yml` (units) joined on `unit_id`
 to `_data/corpus/extracts.parquet` (`extraction_phrases` from `02_extract`).
 Classify writes `_grounds_cache.yml.gz`. Save explodes
-`_data/corpus/grounds.yml` (one row per point: `phrase_id`, `basis`,
+`_data/corpus/grounds.parquet` (one row per point: `phrase_id`, `basis`,
 `kind`, `format`, `doc_id`).
 
 **Assess.** Units with 0 points are not sent to the model

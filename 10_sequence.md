@@ -32,37 +32,38 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
-  type: yaml
-  filename: constants.yml
-  directory: _data/corpus
-  index: index
-  select: dialogue-v1
+# Coded points come from 07_grounds, along the chain.
+inherit:
+  directory: .
+  filename: 07_grounds.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
-# CIP-0024 Class B sidecars (turn / phrase grain).
+# Speaker turns, read beside the points: a different grain.
 turns:
   type: yaml
   filename: turns.yml
   directory: _data/corpus
   index: turn_id
 
-grounds:
-  type: yaml
-  filename: grounds.yml
-  directory: _data/corpus
-  index: phrase_id
-
 output:
   type: yaml
   filename: sequence.yml
   directory: _data/corpus
   index: index
+  select: dialogue-v1
   strict_columns: false
   columns:
     - sequence_rows
     - sequence_md
     - n_sequence_turns
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -137,20 +138,62 @@ viewer:
 
       No populate-all over turns. No quote text in the output.
 
-  # run_stories_follow_stories — stay C (lynguine CIP-0020). No YAML.
-  # Run: python scripts/run_sequence.py  (or Compute._run_stories_follow_stories).
-
   - type: SaveButton
     field: _save
     args:
       description: Save sequence.yml
 
+# referia run finds buttons in review: only.
+execute:
+  - _run_sequence
+
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
+  - type: PopulateButton
+    field: _run_sequence
+    args:
+      grain: corpus
+      description: Run look-back shuffle
+      target: sequence_md
+      skip_filled: false
+      compute:
+        function: run_stories_follow_stories
+        field:
+          - sequence_rows
+          - sequence_md
+          - n_sequence_turns
         refresh: true
+        store_args:
+          turn_doc_ids:
+            store: turns
+            column: doc_id
+          turn_indices:
+            store: turns
+            column: turn_i
+          turn_speakers:
+            store: turns
+            column: speaker
+          turn_texts:
+            store: turns
+            column: text
+          turn_facilitators:
+            store: turns
+            column: facilitator
+          turn_rounds:
+            store: turns
+            column: round
+        column_args:
+          point_doc_ids: doc_id
+          point_quotes: quote
+          point_bases: basis
+          point_unit_ids: unit_id
+          point_rounds: round
+          point_groups: format
+        row_args:
+          lookbacks: lookbacks
+          n_shuffles: n_shuffles
+          seed: seed
+          labelled_round: labelled_round
+          cross_unit_only: cross_unit_only
 
   - type: Markdown
     field: sequence_md

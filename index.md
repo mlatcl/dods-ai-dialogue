@@ -124,7 +124,7 @@ viewer:
       1. `01_chunk` — Access (+ Assess grain): catalog, segment, explode
       2. `01_turns` — Access (+ Assess coverage): labelled speaker turns
       3. `02_extract` — Address extract (+ Assess quote_support)
-      4. `02_embed` — Address embeddings (+ Access explode and pack)
+      4. `02_embed` — Address embeddings (+ Access explode)
       5. `03_vq` — Address topic cells (Assess codebook coverage)
       6. `04_grain` — Assess codebook geometry, Address named lenses
       7. `05_distance` — Access `P`, extra Assess geometry (not the paper)
@@ -141,7 +141,7 @@ viewer:
       argmax of grain QR, not Name strings).
 
       Read `GAP.md` before treating 06 output as the published Part A
-      numbers. Chatbot pack `doc_ids` must be conversations, not the two
+      numbers. Chatbot `doc_id`s must be conversations, not the two
       Recollective files.
 ---
 
@@ -179,7 +179,7 @@ Transcripts stay out of this repo. Fill `local.yml` and
 1. `01_chunk` — Access (+ Assess grain): catalog, segment, explode
 2. `01_turns` — Access (+ Assess coverage): labelled speaker turns
 3. `02_extract` — Address extract (+ Assess quote_support)
-4. `02_embed` — Address embeddings (+ Access explode and pack)
+4. `02_embed` — Address embeddings (+ Access explode)
 5. `03_vq` — Address topic cells (Assess codebook coverage)
 6. `04_grain` — Assess codebook geometry, Address named lenses
 7. `05_distance` — Access `P`, extra Assess geometry (not the paper)
@@ -196,5 +196,5 @@ Sidings (not stages): `siding_kind` (extract kinds), `siding_basis`
 argmax of grain QR, not Name strings).
 
 Read `GAP.md` before treating 06 output as the published Part A
-numbers. Chatbot pack `doc_ids` must be conversations, not the two
+numbers. Chatbot `doc_id`s must be conversations, not the two
 Recollective files.
