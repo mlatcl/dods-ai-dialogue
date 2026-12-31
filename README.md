@@ -226,6 +226,38 @@ Referia loads dotenv when the LLM module imports, in this order:
 This repo gitignores `.env` and `.venv/`. Do not put the key in a stage
 markdown page or in `parameters.yml`.
 
+## Run
+
+`referia run` opens each stage in order, presses the buttons it lists under
+`execute:`, and saves. Start with a dry run, which calls nothing:
+
+```bash
+referia run --root . --dry-run
+```
+
+Run the whole chain rather than using `--to` or `--from`. referia does not see
+a store listed inside an `hstack`, so `--to 06_compare` leaves out `03_vq` and
+`04_grain`, and `--from 02_extract` leaves out `10_sequence`.
+
+- `02_extract`, `02_embed` and `07_grounds` call OpenAI. Rows that already
+  have a result are skipped unless `--refresh` is given.
+- `04_grain` declares `execute: []`. Lens splits are confirmed by hand, so
+  work that page yourself after a new codebook.
+- `01_turns` and `11_multiverse` are run with `scripts/run_turns.py` and
+  `scripts/run_multiverse.py`.
+- After a new extract, run `--only 02_embed --refresh`. A stored vector is not
+  marked when its phrase changes.
+- `03_vq` keeps its codebook when the vectors change. Refit it with
+  `--only 03_vq --refresh`.
+- Keep the caches in `_data/01_turns/` and `_data/07_grounds/`. A run saves
+  every stage, and without its cache `01_turns` saves an empty `turns.yml`.
+
+[Running and checking a study](https://github.com/mlatcl/dods/blob/main/docs/running-a-study.md)
+has the details.
+
+`tests/test_dataflow_architecture.py` checks the DODS data-flow rules. Stages
+that still use packed stores are listed there as expected failures.
+
 ## Serve
 
 This study is many configs, so use root-server mode (`--root`), not
@@ -253,7 +285,7 @@ the hub / `01_chunk` / `07_part_b` over the ASGI app:
 ./scripts/install.sh --with-dummies
 source .venv/bin/activate
 pip install pytest   # once, if needed
-SMOKE_SKIP_INSTALLER=1 pytest tests/smoke -q
+SMOKE_SKIP_INSTALLER=1 pytest tests -q
 ```
 
 `tests/smoke/test_installer.py` (marker `slow`) re-runs the installer in

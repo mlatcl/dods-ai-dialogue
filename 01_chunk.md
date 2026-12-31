@@ -192,6 +192,9 @@ viewer:
       workshops so later stages weight **110 conversations + 38
       transcripts**, not the two dump files (see `GAP.md`).
 
+execute:
+  - _segment
+
 review:
   # segment_dialogue_units — vongole CIP-0006 Wave 2 B (lynguine CIP-0020).
   - type: PopulateButton

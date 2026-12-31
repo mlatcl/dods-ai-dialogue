@@ -20,6 +20,17 @@ description: >
 date: 2026-10-29
 seq: 25
 
+# Units and their context come from 02_extract, along the chain.
+inherit:
+  directory: .
+  filename: 02_extract.md
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
+
 display:
   layout: inline_list
   detail_field: extraction_phrases
@@ -31,28 +42,16 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
+# Vectors, one row per unit. extraction_phrases is read-only here, so Embed
+# writes a column of its own, and a later run does not pay for it again.
+cache:
   type: parquet
-  filename: extracts.parquet
-  directory: _data/corpus
+  filename: _embed_cache.parquet
+  directory: _data/02_embed
   index: unit_id
-
-# Chunk identity for explode inherit and listing. Not the extract.
-data:
-  type: yaml
-  filename: chunks.yml
-  directory: _data/corpus
-  index: unit_id
-  select_columns:
-    - unit_id
-    - filename
-    - group
-    - format
-    - round
-    - session_type
-    - participant_id
-    - extract_text
-    - doc_id
+  strict_columns: false
+  columns:
+    - embedded_phrases
 
 # Tall phrase table: Access reshape of 02_extract, not a new extract.
 output:
@@ -97,6 +96,13 @@ pack:
   filename: records.parquet
   directory: _data/corpus
   index: Name
+  explode:
+    field: embedded_phrases
+    index: phrase_id
+    inherit:
+      - unit_id
+      - filename
+      - group
   pack:
     drop_incomplete: true
     columns:
@@ -121,8 +127,8 @@ viewer:
       embedding, Access the pack.
 
       **Access.** Data: `_data/corpus/extracts.parquet` from `02_extract` (nested
-      `extraction_phrases`), joined to chunk identity from
-      `_data/corpus/chunks.yml`. Save explodes `_data/corpus/phrases.yml` (one row per
+      `extraction_phrases`), with the units of `_data/corpus/chunks.yml`
+      inherited alongside. Save explodes `_data/corpus/phrases.yml` (one row per
       phrase, no vectors) and packs `_data/corpus/records.parquet` (phrases and
       embeddings).
 
@@ -158,7 +164,8 @@ viewer:
       have vectors. Check **Refresh embed** on the row to run a
       filled unit again. **Embed all** skips filled units.
       **Refresh all** overwrites every visible unit that has phrases,
-      including those already embedded. **Save** explodes
+      including those already embedded. Use it after a new extract: a
+      stored vector is not marked when its phrase changes. **Save** explodes
       `phrases.yml` and packs `records.parquet`. Phrases without
       embeddings are omitted from the pack; Save without Embed still
       writes `phrases.yml` and keeps an existing pack.
@@ -170,6 +177,9 @@ viewer:
       {% if store_status.llm_diskcache.exists %}
       **LLM diskcache** `{{ store_status.llm_diskcache.path }}` — {{ store_status.llm_diskcache.label }}
       {% endif %}
+
+execute:
+  - _embed
 
 review:
   - type: Section
@@ -208,11 +218,11 @@ review:
           description: Refresh all
           skip_filled: false
           skip_empty: extraction_phrases
-          target: extraction_phrases
+          target: embedded_phrases
           filled_key: embedding
           compute: &embed_compute
             function: llm_embed_extraction_phrases
-            field: extraction_phrases
+            field: embedded_phrases
             refresh: true
             row_args:
               extraction_phrases: extraction_phrases
@@ -230,10 +240,12 @@ review:
       all: true
       once: true
       refresh_if: refresh_embed
+      batch: 200
+      concurrency: 8
       once_blocked: Already embedded. Check Refresh embed to run again.
       skip_empty: extraction_phrases
       filled_key: embedding
-      target: extraction_phrases
+      target: embedded_phrases
       requires: extraction_phrases
       compute: *embed_compute
 

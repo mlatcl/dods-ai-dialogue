@@ -148,6 +148,16 @@ viewer:
 
       No populate-all over turns. No quote text in the output.
 
+  - type: SaveButton
+    field: _save
+    args:
+      description: Save sequence.yml
+
+# referia run finds buttons in review: only.
+execute:
+  - _run_sequence
+
+review:
   - type: PopulateButton
     field: _run_sequence
     args:
@@ -180,12 +190,6 @@ viewer:
           labelled_round: labelled_round
           cross_unit_only: cross_unit_only
 
-  - type: SaveButton
-    field: _save
-    args:
-      description: Save sequence.yml
-
-review:
   - type: Markdown
     field: sequence_md
     liquid: |

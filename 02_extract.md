@@ -16,7 +16,7 @@ permalink: /02_extract/
 # ------
 #   constants     _data/corpus/constants.yml
 #   parameters    _data/02_extract/parameters.yml
-#   input         _data/corpus/chunks.yml
+#   input         _data/corpus/chunks.yml        (inherited from 01_chunk)
 #   output        _data/corpus/extracts.parquet   (unit grain: payload + phrases)
 # 07_grounds joins this parquet (not a yaml.gz). 02_embed reads it, embeds,
 # explodes phrases.yml, and packs records.parquet.
@@ -32,6 +32,18 @@ description: >
   Embed and pack are 02_embed.
 date: 2026-10-29
 seq: 20
+
+# Units and their context come from 01_chunk, along the chain.
+inherit:
+  directory: .
+  filename: 01_chunk.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 display:
   layout: inline_list
@@ -50,12 +62,6 @@ parameters:
   filename: parameters.yml
   index: index
   select: dialogue-v1
-
-input:
-  type: yaml
-  filename: chunks.yml
-  directory: _data/corpus
-  index: unit_id
 
 # Unit-grained extract. Same index as chunks so Extract stays on units
 # after Save. Not a cache: this is the Part A content product.
@@ -142,6 +148,9 @@ viewer:
       {% if store_status.llm_diskcache.exists %}
       **LLM diskcache** `{{ store_status.llm_diskcache.path }}` — {{ store_status.llm_diskcache.label }}
       {% endif %}
+
+execute:
+  - _extract
 
 review:
   - type: Section
@@ -253,6 +262,8 @@ review:
       all: true
       once: true
       refresh_if: refresh_extract
+      batch: 50
+      concurrency: 8
       once_blocked: Already extracted. Check Refresh extract to run again.
       target: extraction_payload
       compute: *extract_compute

@@ -48,5 +48,7 @@ exclude:
   - pytest.ini
   - "**/parameters.yml"
   - _data
+  - _runs
+  - _snapshots
   - info
   - files

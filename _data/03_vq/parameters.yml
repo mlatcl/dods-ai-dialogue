@@ -1,9 +1,9 @@
 - index: dialogue-v1
   n_vq: 40
-  seed: 42
-  kmeans_init: k-means++
-  kmeans_n_init: 10
-  kmeans_max_iter: 300
+  vq_seed: 42
+  vq_kmeans_init: k-means++
+  vq_kmeans_n_init: 10
+  vq_kmeans_max_iter: 300
   vq_walk_speed: 0.08
   vq_walk_frames: 48
   vq_walk_subspace: 8

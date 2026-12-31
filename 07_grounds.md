@@ -30,6 +30,17 @@ description: >
 date: 2026-10-29
 seq: 70
 
+# Units and their context come from 02_extract, along the chain.
+inherit:
+  directory: .
+  filename: 02_extract.md
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
+
 display:
   layout: inline_list
   detail_field: grounds
@@ -42,34 +53,6 @@ parameters:
   filename: parameters.yml
   index: index
   select: dialogue-v1
-
-input:
-  type: yaml
-  filename: chunks.yml
-  directory: _data/corpus
-  index: unit_id
-  select_columns:
-    - unit_id
-    - extract_text
-    - context
-    - filename
-    - group
-    - format
-    - round
-    - session_type
-    - participant_id
-    - doc_id
-
-# Unit-grained extract from 02_extract (output, not a cache).
-# Phrase-grained phrases.yml is the 02_embed explode.
-data:
-  type: parquet
-  filename: extracts.parquet
-  directory: _data/corpus
-  index: unit_id
-  # unit_id is the parquet index, not a column — do not list it in select_columns.
-  select_columns:
-    - extraction_phrases
 
 cache:
   type: yaml
@@ -228,6 +211,9 @@ viewer:
       `grounds.yml` — not shown on this coding page, and not from
       04_grain.
 
+execute:
+  - _classify
+
 review:
   - type: Section
     title: Grounds parameters
@@ -294,6 +280,8 @@ review:
       all: true
       once: true
       refresh_if: refresh_classification
+      batch: 50
+      concurrency: 8
       once_blocked: Already classified. Check Refresh classification to run again.
       skip_empty: extraction_phrases
       target: grounds_payload

@@ -19,7 +19,7 @@ permalink: /04_grain/
 # Stores
 # ------
 #   parameters  _data/04_grain/parameters.yml         (σ², EM, n_exemplars, lens_weight)
-#   input       _data/corpus/codebook.parquet (VQ centroids; CIP-001A)
+#   input       _data/corpus/codebook.parquet (inherited from 03_vq)
 #   output      _data/corpus/scores.yml       (R, planes, labels, cluster_ids)
 # No named cache: seed fit writes output. Skip-if-R-present also requires
 # R rows == codebook m (leftover phrase-level scores do not skip).
@@ -35,6 +35,18 @@ description: >
 date: 2026-10-22
 seq: 40
 
+# The codebook comes from 03_vq, along the chain.
+inherit:
+  directory: .
+  filename: 03_vq.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
+
 display:
   layout: side_by_side
 
@@ -45,11 +57,6 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
-  type: parquet
-  index: Name
-  filename: codebook.parquet
-  directory: _data/corpus
 output:
   type: yaml
   index: Name
@@ -330,6 +337,9 @@ viewer:
           vq_mass: vq_mass
         args:
           force_refit: true
+
+# Lens splits are confirmed by hand, and a refit would overwrite them.
+execute: []
 
 review:
   # Step 7 — seed k=1 if scores are empty (CIP-0015). Field check, not a checkpoint.
