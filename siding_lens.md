@@ -38,24 +38,36 @@ input:
   index: index
   select: dialogue-v1
 
-# CIP-0024 Class B (grain ≠ Name; do not use data: scores here).
-phrases:
-  type: yaml
-  filename: phrases.yml
-  directory: _data/corpus
-  index: phrase_id
-
-grain:
-  type: yaml
-  filename: scores.yml
-  directory: _data/corpus
-  index: Name
-
-codebook:
-  type: parquet
-  filename: codebook.parquet
-  directory: _data/corpus
-  index: Name
+# Phrases packed by 02_embed: one row, shared by the whole page.
+constants:
+  type: hstack
+  specifications:
+    - type: parquet
+      filename: records.parquet
+      directory: _data/corpus
+      index: Name
+      select: corpus
+      select_columns:
+        - Name
+        - phrases
+        - groups
+        - doc_ids
+        - phrase_ids
+        - verified
+    - type: yaml
+      filename: scores.yml
+      directory: _data/corpus
+      index: Name
+      select: corpus
+    # Lenses are fitted to codebook cells. cluster_ids gives the cell of each phrase.
+    - type: parquet
+      filename: codebook.parquet
+      directory: _data/corpus
+      index: Name
+      select: corpus
+      select_columns:
+        - Name
+        - cluster_ids
 
 output:
   type: yaml
@@ -70,7 +82,8 @@ output:
     - lens_flags
     - lens_check_md
     - n_lens_phrases
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -140,6 +153,14 @@ viewer:
           - n_lens_phrases
         refresh: true
         row_args:
+          phrases: phrases
+          groups: groups
+          doc_ids: doc_ids
+          phrase_ids: phrase_ids
+          verified: verified
+          responsibilities: responsibilities
+          cluster_ids: cluster_ids
+          topic_labels: topic_labels
           n_folds: n_folds
           seed: seed
           model: model
@@ -151,12 +172,6 @@ viewer:
           verified_only: verified_only
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Dropdown
     field: model
     args:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Stay-C driver: run_analysis_multiverse (lynguine CIP-0020).
+"""Run the analysis-choice product for 11_multiverse.
 
-Not admitted to restricted YAML. Load the 11_multiverse stage, call
-``Compute._run_analysis_multiverse``, write the multiverse output store.
+A page cannot call this yet: the function takes joined rows, not columns.
+Writes ``_data/corpus/analysis_multiverse.yml``. No API calls.
 
 Usage (from study root, venv active):
 
@@ -11,40 +11,26 @@ Usage (from study root, venv active):
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
+from stage import Stage
 
 
 def main() -> int:
-    sys.path.insert(0, str(ROOT))
-    from referia.assess.data import CustomDataFrame as Data
-    from referia.config.interface import Interface
-
-    iface = Interface.from_file(
-        user_file="11_multiverse.md",
-        directory=str(ROOT),
+    stage = Stage("11_multiverse.md")
+    params = stage.values(
+        "n_jsd_shuffles",
+        "seed",
+        "axis_definitions",
+        "axis_weightings",
+        "axis_exclusions",
+        "axis_thresholds",
+        "axis_rounds",
     )
-    data = Data.from_flow(iface)
-    compute = data._compute
-    params = {
-        "n_jsd_shuffles": data.get_value("n_jsd_shuffles"),
-        "seed": data.get_value("seed"),
-        "axis_definitions": data.get_value("axis_definitions"),
-        "axis_weightings": data.get_value("axis_weightings"),
-        "axis_exclusions": data.get_value("axis_exclusions"),
-        "axis_thresholds": data.get_value("axis_thresholds"),
-        "axis_rounds": data.get_value("axis_rounds"),
-    }
-    summary, md, n_configs = compute._run_analysis_multiverse(**params)
-    data.set_value("multiverse_summary", summary)
-    data.set_value("multiverse_md", md)
-    data.set_value("n_configs", n_configs)
-    data.save_flows()
-    print(f"n_configs={n_configs}")
-    if isinstance(md, str) and md:
-        print(md[:500])
+    summary, md, n_configs = stage.compute._run_analysis_multiverse(**params)
+    if not n_configs:
+        print(md)
+        return 1
+    stage.save(multiverse_summary=summary, multiverse_md=md, n_configs=n_configs)
+    print(f"Wrote _data/corpus/analysis_multiverse.yml (n_configs={n_configs})")
     return 0
 
 

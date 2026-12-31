@@ -68,10 +68,11 @@ output:
   columns:
     - extraction_payload
     - extraction_phrases
-    - store_status
   omit_nested_keys:
     extraction_phrases:
       - embedding
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -143,12 +144,6 @@ viewer:
       {% endif %}
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Section
     title: Extract parameters
     entries:

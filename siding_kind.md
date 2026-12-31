@@ -37,12 +37,21 @@ input:
   index: index
   select: dialogue-v1
 
-# CIP-0024 Class B
-phrases:
-  type: yaml
-  filename: phrases.yml
+# Phrases packed by 02_embed: one row, shared by the whole page.
+constants:
+  type: parquet
+  filename: records.parquet
   directory: _data/corpus
-  index: phrase_id
+  index: Name
+  select: corpus
+  select_columns:
+    - Name
+    - phrases
+    - groups
+    - doc_ids
+    - phrase_ids
+    - verified
+    - kinds
 
 output:
   type: yaml
@@ -57,7 +66,8 @@ output:
     - kind_flags
     - kind_check_md
     - n_kind_phrases
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -127,6 +137,12 @@ viewer:
           - n_kind_phrases
         refresh: true
         row_args:
+          phrases: phrases
+          groups: groups
+          doc_ids: doc_ids
+          phrase_ids: phrase_ids
+          verified: verified
+          kinds: kinds
           n_folds: n_folds
           seed: seed
           model: model
@@ -138,12 +154,6 @@ viewer:
           verified_only: verified_only
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Dropdown
     field: model
     args:

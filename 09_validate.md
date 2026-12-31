@@ -29,24 +29,18 @@ parameters:
   index: index
   select: dialogue-v1
 
+# Coded points packed by 07_grounds: one row, aligned lists.
 input:
   type: parquet
-  filename: records.parquet
+  filename: phrase_grounds.parquet
   directory: _data/corpus
   index: Name
-
-# CIP-0024 Class B sidecars.
-phrases:
-  type: yaml
-  filename: phrases.yml
-  directory: _data/corpus
-  index: phrase_id
-
-grounds:
-  type: yaml
-  filename: grounds.yml
-  directory: _data/corpus
-  index: phrase_id
+  select_columns:
+    - Name
+    - quotes
+    - bases
+    - groups
+    - doc_ids
 
 output:
   type: yaml
@@ -57,7 +51,8 @@ output:
   columns:
     - wordlist_rows
     - wordlist_md
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -122,18 +117,25 @@ viewer:
           - wordlist_rows
           - wordlist_md
         refresh: true
+        row_args:
+          quotes: quotes
+          bases: bases
+          groups: groups
+          doc_ids: doc_ids
 
 review:
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: run_wordlist_floor
         field:
           - wordlist_rows
           - wordlist_md
         refresh: true
+        row_args:
+          quotes: quotes
+          bases: bases
+          groups: groups
+          doc_ids: doc_ids
 
   - type: Markdown
     field: wordlist_md

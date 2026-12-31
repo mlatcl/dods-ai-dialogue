@@ -77,6 +77,24 @@ All writable analysis artefacts sit under `_data/`:
 - `_data/01_chunk/`, `_data/02_embed/`, … — per-stage `parameters.yml`, caches,
   and intermediate products
 
+Admitted functions see only the columns a page passes to them, so later
+stages read one row of aligned lists. Each pack is written by Save on the
+stage that owns the data:
+
+| Pack | Written by | Read by |
+|------|------------|---------|
+| `unit_contexts.parquet` | `01_chunk` | 08 |
+| `turn_columns.parquet` | `01_turns` (`scripts/run_turns.py`) | 10 |
+| `records.parquet` | `02_embed` | 03, 05, 06, `siding_kind`, `siding_lens` |
+| `phrase_grounds.parquet` | `07_grounds` | `07_part_b`, 09, 10, `siding_basis` |
+
+A corpus saved before these packs existed needs them built once. This makes
+no API calls:
+
+```bash
+python scripts/pack_corpus.py
+```
+
 Stage *pages* stay at the repo root (`01_chunk.md`, …) for permalink URLs.
 `_config.yml` excludes `_data` from the Pages build; only the small tracked
 files under `_data/corpus/` (constants + documents example) ship publicly.
@@ -115,15 +133,16 @@ plus vongole-admitted names. After vongole CIP-0006 and lynguine
 CIP-0020, stage YAML again calls:
 
 - `segment_dialogue_units` (`01_chunk`), `llm_extract_phrases` (`02_extract`)
-- `run_rebuild_speaker_turns` (`01_turns`)
 - `run_kind_reconstruction` / `run_basis_reconstruction` /
   `run_lens_reconstruction` (sidings)
 - Grain Propose / Confirm / Undo / Fit and VQ Fit (vongole CIP-0005)
+- `run_stories_follow_stories` (`10_sequence`, vongole CIP-0010)
 
-Still **stay C** (no YAML): `run_stories_follow_stories`,
-`run_analysis_multiverse`, `subject_grain_ensure_seed_names`,
-`subject_grain_name_focus_topic`. Use `scripts/run_sequence.py`,
+The pages do not yet call `run_analysis_multiverse`,
+`subject_grain_ensure_seed_names` or `subject_grain_name_focus_topic`. Use
 `scripts/run_multiverse.py`, or Propose / `Compute._…` helpers.
+`01_turns` cannot read the transcripts from a page either, so rebuild the
+speaker turns with `scripts/run_turns.py`.
 
 ## Setup
 
@@ -139,7 +158,7 @@ cd dods-ai-dialogue
 HTTPS works the same way if you prefer
 (`https://github.com/mlatcl/dods-ai-dialogue.git`).
 
-Referia needs **Python 3.11 or higher**. The installer checks that,
+Referia needs **Python 3.12 or higher**. The installer checks that,
 creates `.venv`, installs referia from GitHub `main` with the ``llm``
 extra, and copies `local.example.yml` / `documents.example.yml` when
 those targets are missing (not the PyPI `referia` 0.2.0 package — that
@@ -155,11 +174,13 @@ serving):
 Equivalent manual steps:
 
 ```bash
-python3 --version   # need 3.11+
+python3 --version   # need 3.12+
 python3 -m venv .venv
 source .venv/bin/activate
 python --version
-pip install "referia[llm] @ git+https://github.com/lawrennd/referia.git"
+pip install "referia[llm] @ git+https://github.com/lawrennd/referia.git" \
+  "vongole @ git+https://github.com/lawrennd/vongole.git" \
+  "lynguine @ git+https://github.com/lawrennd/lynguine.git"
 cp local.example.yml local.yml
 cp _data/corpus/documents.example.yml _data/corpus/documents.yml
 ```

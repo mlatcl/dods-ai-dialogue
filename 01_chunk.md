@@ -59,7 +59,6 @@ cache:
   strict_columns: false
   columns:
     - units
-    - store_status
 
 # Step 3 — tall chunk table. Explode is Access IO, not an in-memory frame.
 output:
@@ -114,6 +113,21 @@ output:
     - text_layer
     - recogniser_score
     - recogniser_rationale
+
+# One row of aligned unit columns for 08_questions.
+pack:
+  type: parquet
+  filename: unit_contexts.parquet
+  directory: _data/corpus
+  index: Name
+  pack:
+    columns:
+      contexts: context
+      formats: format
+      unit_ids: unit_id
+    index_value: corpus
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -179,12 +193,6 @@ viewer:
       transcripts**, not the two dump files (see `GAP.md`).
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   # segment_dialogue_units — vongole CIP-0006 Wave 2 B (lynguine CIP-0020).
   - type: PopulateButton
     field: _segment

@@ -81,7 +81,6 @@ cache:
   columns:
     - grounds_payload
     - grounds
-    - store_status
 
 output:
   type: yaml
@@ -110,6 +109,38 @@ output:
     - doc_id
     - format
     - round
+
+# One row of aligned coded-point columns for 07_part_b, 09, 10, 11 and siding_basis.
+pack:
+  type: parquet
+  filename: phrase_grounds.parquet
+  directory: _data/corpus
+  index: Name
+  explode:
+    field: grounds
+    index: phrase_id
+    inherit:
+      - unit_id
+      - doc_id
+      - format
+      - round
+      - extract_text
+  pack:
+    columns:
+      phrase_ids: phrase_id
+      unit_ids: unit_id
+      doc_ids: doc_id
+      groups: format
+      rounds: round
+      kinds: kind
+      phrases: phrase
+      quotes: quote
+      verified: verified
+      unit_texts: extract_text
+      bases: basis
+    index_value: corpus
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -198,12 +229,6 @@ viewer:
       04_grain.
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Section
     title: Grounds parameters
     entries:

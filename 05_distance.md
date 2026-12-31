@@ -39,29 +39,28 @@ input:
   directory: _data/corpus
   index: Name
 
-# Grain catalogue — named store, not a sidecar. Joined on the corpus Name.
-# Key is "data" (lynguine input type). referia forbids both "scores" and "output".
+# Grain catalogue joined on the corpus Name. Key is "data" (lynguine input
+# type). referia forbids both "scores" and "output".
 data:
-  type: yaml
-  filename: scores.yml
-  directory: _data/corpus
+  type: hstack
   index: Name
+  specifications:
+    - type: yaml
+      filename: scores.yml
+      directory: _data/corpus
+      index: Name
+    # Lenses are fitted to codebook cells. cluster_ids gives the cell of each phrase.
+    - type: parquet
+      filename: codebook.parquet
+      directory: _data/corpus
+      index: Name
+      select_columns:
+        - Name
+        - cluster_ids
 
 # Do not use a ``documents:`` store here. That key is reserved for
 # generate-document actions (Create docx / Create yaml). Group labels
 # already sit on the packed corpus row (``groups`` from 02_embed).
-# CIP-0024: optional fillers for VQ ids / chapter titles.
-codebook:
-  type: parquet
-  filename: codebook.parquet
-  directory: _data/corpus
-  index: Name
-
-roster:
-  type: yaml
-  filename: documents.yml
-  directory: _data/corpus
-  index: Name
 
 output:
   type: yaml
@@ -88,8 +87,9 @@ output:
     - chapter_lens_radar_spec
     - ground_cost_heatmap_spec
     - selected_doc
-    - store_status
   strict_columns: false
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -221,6 +221,7 @@ viewer:
           embeddings: embeddings
           doc_ids: doc_ids
           responsibilities: responsibilities
+          cluster_ids: cluster_ids
           topic_labels: topic_labels
           groups: groups
           group_field: group_field
@@ -334,9 +335,6 @@ viewer:
 review:
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: run_document_distance_analysis
         field:
           - P
@@ -362,6 +360,7 @@ review:
           embeddings: embeddings
           doc_ids: doc_ids
           responsibilities: responsibilities
+          cluster_ids: cluster_ids
           topic_labels: topic_labels
           groups: groups
           group_field: group_field

@@ -39,18 +39,28 @@ input:
   index: index
   select: dialogue-v1
 
-# CIP-0024 Class B sidecars (turn / phrase grain).
-turns:
-  type: yaml
-  filename: turns.yml
-  directory: _data/corpus
-  index: turn_id
-
-grounds:
-  type: yaml
-  filename: grounds.yml
-  directory: _data/corpus
-  index: phrase_id
+# Turns packed by 01_turns and coded points packed by 07_grounds: one row.
+constants:
+  type: hstack
+  specifications:
+    - type: parquet
+      filename: turn_columns.parquet
+      directory: _data/corpus
+      index: Name
+      select: corpus
+    - type: parquet
+      filename: phrase_grounds.parquet
+      directory: _data/corpus
+      index: Name
+      select: corpus
+      select_columns:
+        - Name
+        - doc_ids
+        - quotes
+        - bases
+        - unit_ids
+        - rounds
+        - groups
 
 output:
   type: yaml
@@ -62,7 +72,8 @@ output:
     - sequence_rows
     - sequence_md
     - n_sequence_turns
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -137,8 +148,37 @@ viewer:
 
       No populate-all over turns. No quote text in the output.
 
-  # run_stories_follow_stories — stay C (lynguine CIP-0020). No YAML.
-  # Run: python scripts/run_sequence.py  (or Compute._run_stories_follow_stories).
+  - type: PopulateButton
+    field: _run_sequence
+    args:
+      description: Run look-back shuffle
+      target: sequence_md
+      skip_filled: false
+      compute:
+        function: run_stories_follow_stories
+        field:
+          - sequence_rows
+          - sequence_md
+          - n_sequence_turns
+        refresh: true
+        row_args:
+          turn_doc_ids: turn_doc_ids
+          turn_indices: turn_indices
+          turn_speakers: turn_speakers
+          turn_texts: turn_texts
+          turn_facilitators: turn_facilitators
+          turn_rounds: turn_rounds
+          point_doc_ids: doc_ids
+          point_quotes: quotes
+          point_bases: bases
+          point_unit_ids: unit_ids
+          point_rounds: rounds
+          point_groups: groups
+          lookbacks: lookbacks
+          n_shuffles: n_shuffles
+          seed: seed
+          labelled_round: labelled_round
+          cross_unit_only: cross_unit_only
 
   - type: SaveButton
     field: _save
@@ -146,12 +186,6 @@ viewer:
       description: Save sequence.yml
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Markdown
     field: sequence_md
     liquid: |

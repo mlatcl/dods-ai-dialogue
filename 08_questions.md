@@ -29,18 +29,12 @@ parameters:
   index: index
   select: dialogue-v1
 
+# Units packed by 01_chunk: one row, aligned lists.
 input:
   type: parquet
-  filename: records.parquet
+  filename: unit_contexts.parquet
   directory: _data/corpus
   index: Name
-
-# CIP-0024 Class B — chatbot context lives on chunks, not the pack row.
-chunks:
-  type: yaml
-  filename: chunks.yml
-  directory: _data/corpus
-  index: unit_id
 
 output:
   type: yaml
@@ -52,7 +46,8 @@ output:
     - question_type_rows
     - question_type_md
     - n_chatbot_units
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -120,19 +115,22 @@ viewer:
           - question_type_md
           - n_chatbot_units
         refresh: true
+        row_args:
+          contexts: contexts
+          formats: formats
 
 review:
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: run_question_type_stress
         field:
           - question_type_rows
           - question_type_md
           - n_chatbot_units
         refresh: true
+        row_args:
+          contexts: contexts
+          formats: formats
 
   - type: Markdown
     field: question_type_md

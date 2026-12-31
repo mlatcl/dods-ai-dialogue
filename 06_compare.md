@@ -43,25 +43,28 @@ input:
   filename: records.parquet
   directory: _data/corpus
   index: Name
+  select_columns:
+    - Name
+    - doc_ids
+    - groups
+    - kinds
 
 data:
-  type: yaml
-  filename: scores.yml
-  directory: _data/corpus
+  type: hstack
   index: Name
-
-# CIP-0024 Class B fillers when pack kinds / VQ ids are absent on the row.
-phrases:
-  type: yaml
-  filename: phrases.yml
-  directory: _data/corpus
-  index: phrase_id
-
-codebook:
-  type: parquet
-  filename: codebook.parquet
-  directory: _data/corpus
-  index: Name
+  specifications:
+    - type: yaml
+      filename: scores.yml
+      directory: _data/corpus
+      index: Name
+    # Lenses are fitted to codebook cells. cluster_ids gives the cell of each phrase.
+    - type: parquet
+      filename: codebook.parquet
+      directory: _data/corpus
+      index: Name
+      select_columns:
+        - Name
+        - cluster_ids
 
 output:
   type: yaml
@@ -77,7 +80,8 @@ output:
     - lens_mix_md
     - jsd_md
     - n_docs
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -164,6 +168,8 @@ viewer:
           - n_docs
         refresh: true
         row_args:
+          cluster_ids: cluster_ids
+          kinds: kinds
           doc_ids: doc_ids
           groups: groups
           responsibilities: responsibilities
@@ -176,9 +182,6 @@ viewer:
 review:
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: run_format_share_compare
         field:
           - type_mix
@@ -190,6 +193,8 @@ review:
           - n_docs
         refresh: true
         row_args:
+          cluster_ids: cluster_ids
+          kinds: kinds
           doc_ids: doc_ids
           groups: groups
           responsibilities: responsibilities

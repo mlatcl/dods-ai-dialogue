@@ -7,5 +7,3 @@
   axis_exclusions: true
   axis_thresholds: true
   axis_rounds: true
-  # Focus a pipeline node to list its declared parameters.
-  focus_stage: 11_multiverse

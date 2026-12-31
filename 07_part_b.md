@@ -37,18 +37,17 @@ parameters:
   index: index
   select: dialogue-v1
 
+# Coded points packed by 07_grounds: one row, aligned lists.
 input:
   type: parquet
-  filename: records.parquet
+  filename: phrase_grounds.parquet
   directory: _data/corpus
   index: Name
-
-# CIP-0024 Class B sidecar — phrase grain; not joined onto corpus Name.
-grounds:
-  type: yaml
-  filename: grounds.yml
-  directory: _data/corpus
-  index: phrase_id
+  select_columns:
+    - Name
+    - bases
+    - groups
+    - doc_ids
 
 output:
   type: yaml
@@ -62,7 +61,8 @@ output:
     - basis_mix_md
     - experience_gap_md
     - n_docs
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -181,6 +181,9 @@ viewer:
           - n_docs
         refresh: true
         row_args:
+          bases: bases
+          groups: groups
+          doc_ids: doc_ids
           n_boot: n_boot
           seed: seed
           min_gap: min_gap
@@ -190,9 +193,6 @@ viewer:
 review:
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: run_basis_share_compare
         field:
           - basis_mix
@@ -202,6 +202,9 @@ review:
           - n_docs
         refresh: true
         row_args:
+          bases: bases
+          groups: groups
+          doc_ids: doc_ids
           n_boot: n_boot
           seed: seed
           min_gap: min_gap

@@ -108,7 +108,10 @@ pack:
       kinds: kind
       unit_ids: unit_id
       phrase_ids: phrase_id
+      verified: verified
     index_value: corpus
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -169,12 +172,6 @@ viewer:
       {% endif %}
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Section
     title: Embed parameters
     entries:

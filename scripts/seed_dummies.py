@@ -21,13 +21,12 @@ import sys
 from pathlib import Path
 
 import yaml
+from pack_corpus import build, write
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "_data" / "corpus" / "documents.example.yml"
 DOCUMENTS = ROOT / "_data" / "corpus" / "documents.yml"
 RECORDS = ROOT / "_data" / "corpus" / "records.parquet"
-GROUNDS = ROOT / "_data" / "corpus" / "grounds.yml"
-SCORES = ROOT / "_data" / "corpus" / "scores.yml"
 LOCAL_EXAMPLE = ROOT / "local.example.yml"
 LOCAL = ROOT / "local.yml"
 PARAM_FILES = (
@@ -105,56 +104,119 @@ def _patch_facilitator_names() -> None:
         )
 
 
+def _synthetic_rows() -> tuple[list[dict], list[dict], list[dict]]:
+    """Units, phrases and coded points for six invented documents."""
+    kinds = ("concern", "benefit", "condition", "concern")
+    bases = ("personal_experience", "principle", "principle", "professional_knowledge")
+    units, phrases, grounds = [], [], []
+    for d in range(6):
+        fmt = "workshop" if d % 2 else "chatbot"
+        doc = {"doc_id": f"doc{d}", "format": fmt, "group": fmt, "round": "dummy"}
+        doc |= {"filename": f"doc{d}.docx", "session_type": "dummy"}
+        doc |= {"participant_id": f"person{d}"}
+        unit = {"unit_id": f"doc{d}::0", **doc, "text": f"Synthetic unit {d}."}
+        unit |= {"extract_text": unit["text"], "context": "What do you think?"}
+        units.append(unit)
+        for i, kind in enumerate(kinds):
+            point = {
+                "phrase_id": f"{unit['unit_id']}::{i}",
+                "phrase": f"synthetic {kind} {i}",
+                "kind": kind,
+                "quote": f"synthetic quote {i} from {d}",
+                "quote_support": 1.0,
+                "verified": True,
+                "chunk_id": unit["unit_id"],
+                "unit_id": unit["unit_id"],
+                **doc,
+            }
+            phrases.append({**point, "extract_text": unit["text"]})
+            grounds.append({**point, "basis": bases[(i + d) % len(bases)]})
+    return units, phrases, grounds
+
+
 def _ensure_minimal_corpus(*, force: bool) -> None:
-    """One-row packed corpus + empty grounds so later stages can open."""
+    """A tiny synthetic corpus, so that every later stage can open.
+
+    Written only when there is no packed corpus: a real one is never touched.
+    """
+    import numpy as np
     import pandas as pd
 
-    RECORDS.parent.mkdir(parents=True, exist_ok=True)
-    if force or not RECORDS.is_file():
-        frame = pd.DataFrame(
-            [
-                {
-                    "Name": "corpus",
-                    "phrases": [],
-                    "embeddings": [],
-                    "doc_ids": [],
-                    "source_files": [],
-                    "groups": [],
-                }
-            ]
-        )
-        frame.to_parquet(RECORDS, index=False)
-        print(f"Wrote {RECORDS.relative_to(ROOT)} (empty pack)")
-    else:
-        print(f"Keeping {RECORDS.relative_to(ROOT)}")
+    corpus = RECORDS.parent
+    corpus.mkdir(parents=True, exist_ok=True)
+    if RECORDS.is_file() and not force:
+        # scripts/pack_corpus.py adds the packs to a real corpus when asked.
+        print(f"Keeping {RECORDS.relative_to(ROOT)} and the stores beside it")
+        return
 
-    if force or not GROUNDS.is_file():
-        GROUNDS.write_text("[]\n", encoding="utf-8")
-        print(f"Wrote {GROUNDS.relative_to(ROOT)} (empty)")
-    else:
-        print(f"Keeping {GROUNDS.relative_to(ROOT)}")
-
-    if force or not SCORES.is_file():
-        scores = [
-            {
-                "Name": "corpus",
-                "focus_topic": "",
-                "topic_keys": [],
-                "topic_labels": [],
-                "topic_parent": [],
-                "topic_tree": [],
-                "responsibilities": [],
-                "uq_by_topic": [],
-                "uq_spec": {},
-            }
-        ]
-        SCORES.write_text(
-            yaml.safe_dump(scores, sort_keys=False, allow_unicode=True),
-            encoding="utf-8",
-        )
-        print(f"Wrote {SCORES.relative_to(ROOT)} (empty lens scores)")
-    else:
-        print(f"Keeping {SCORES.relative_to(ROOT)}")
+    units, phrases, grounds = _synthetic_rows()
+    n_cells, n_lenses = 4, 2
+    cells = [i % n_cells for i in range(len(phrases))]
+    centres = np.eye(n_cells)
+    rng = np.random.default_rng(0)
+    embeddings = centres[cells] + 0.05 * rng.normal(size=(len(phrases), n_cells))
+    frames = {
+        "records.parquet": {
+            "Name": "corpus",
+            "phrases": [row["phrase"] for row in phrases],
+            "embeddings": embeddings.tolist(),
+            "doc_ids": [row["doc_id"] for row in phrases],
+            "source_files": [row["filename"] for row in phrases],
+            "groups": [row["group"] for row in phrases],
+        },
+        "codebook.parquet": {
+            "Name": "corpus",
+            "cluster_ids": cells,
+            "codebook_embeddings": centres.tolist(),
+            "codebook_phrases": [f"synthetic cell {c}" for c in range(n_cells)],
+            "vq_mass": [float(cells.count(c)) for c in range(n_cells)],
+        },
+    }
+    tables = {name: pd.DataFrame([row]) for name, row in frames.items()}
+    tables["extracts.parquet"] = pd.DataFrame(
+        {
+            "unit_id": [row["unit_id"] for row in units],
+            "extraction_phrases": [
+                [
+                    {k: p[k] for k in ("phrase_id", "phrase", "kind", "quote")}
+                    for p in phrases
+                    if p["unit_id"] == row["unit_id"]
+                ]
+                for row in units
+            ],
+        }
+    )
+    scores = {
+        "Name": "corpus",
+        "focus_topic": "T1",
+        "topic_keys": ["T1", "T2"],
+        "topic_labels": {"T1": "Synthetic one", "T2": "Synthetic two"},
+        "topic_parent": {},
+        "topic_tree": "",
+        "responsibilities": [
+            [float(c % n_lenses == lens) for lens in range(n_lenses)]
+            for c in range(n_cells)
+        ],
+        "uq_by_topic": {},
+        "uq_spec": {},
+    }
+    stores = {"chunks": units, "phrases": phrases, "grounds": grounds}
+    stores["scores"] = [scores]
+    for name, rows in stores.items():
+        path = corpus / f"{name}.yml"
+        if path.is_file() and not force:
+            raise SystemExit(
+                f"error: {path.relative_to(ROOT)} exists without records.parquet. "
+                "Refusing to put a synthetic corpus beside it."
+            )
+    for name, rows in stores.items():
+        text = yaml.safe_dump(rows, sort_keys=False, allow_unicode=True)
+        (corpus / f"{name}.yml").write_text(text, encoding="utf-8")
+    for name, frame in tables.items():
+        frame.to_parquet(corpus / name, index=False)
+    for name, table in build(corpus).items():
+        write(table, corpus / name)
+    print("Wrote a synthetic corpus to _data/corpus/")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -177,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--force-corpus",
         action="store_true",
-        help="Overwrite minimal records.parquet / grounds.yml placeholders",
+        help="Replace the corpus stores, real ones included, with synthetic ones",
     )
     args = parser.parse_args(argv)
 

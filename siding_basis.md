@@ -38,18 +38,13 @@ input:
   index: index
   select: dialogue-v1
 
-# CIP-0024 Class B
-phrases:
-  type: yaml
-  filename: phrases.yml
+# Coded points packed by 07_grounds: one row, aligned lists.
+constants:
+  type: parquet
+  filename: phrase_grounds.parquet
   directory: _data/corpus
-  index: phrase_id
-
-grounds:
-  type: yaml
-  filename: grounds.yml
-  directory: _data/corpus
-  index: phrase_id
+  index: Name
+  select: corpus
 
 output:
   type: yaml
@@ -64,7 +59,8 @@ output:
     - basis_flags
     - basis_check_md
     - n_basis_phrases
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -138,6 +134,14 @@ viewer:
           - n_basis_phrases
         refresh: true
         row_args:
+          phrases: phrases
+          groups: groups
+          doc_ids: doc_ids
+          phrase_ids: phrase_ids
+          verified: verified
+          kinds: bases
+          quotes: quotes
+          unit_texts: unit_texts
           n_folds: n_folds
           seed: seed
           model: model
@@ -151,12 +155,6 @@ viewer:
           verified_only: verified_only
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-
   - type: Dropdown
     field: label_mode
     args:

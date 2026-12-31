@@ -74,6 +74,8 @@ output:
     - cluster_ids
     - vq_mass
 
+store_status: true
+
 viewer:
   - liquid: |
       ## Access / Assess / Address
@@ -333,9 +335,6 @@ review:
   # Step 7 — seed k=1 if scores are empty (CIP-0015). Field check, not a checkpoint.
   - type: precompute
     specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
       - function: subject_grain_fit
         field:
           - responsibilities
@@ -378,12 +377,12 @@ review:
         field: cluster_ids
         refresh: true
         row_args:
-          input: cluster_ids
+          value: cluster_ids
       - function: identity
         field: vq_mass
         refresh: true
         row_args:
-          input: vq_mass
+          value: vq_mass
       # subject_grain_ensure_seed_names — stay C (lynguine CIP-0020).
       # Call Compute._subject_grain_ensure_seed_names from a notebook / driver.
 

@@ -9,8 +9,7 @@ permalink: /11_multiverse/
 # Axes: experience definition × weighting × exclusion × quote threshold ×
 # round. Not 1080 populate-all LLM jobs.
 #
-# CIP-0023: pipeline DAG + axis checkboxes. Phase 1 executes aggregate
-# paper axes only; refit/llm ticks are shown on the graph but refused.
+# CIP-0023: axis checkboxes. Phase 1 executes the aggregate paper axes only.
 #
 # Waiting: own-words coding variants (format-blind recode). k=25/60 is a
 # refit of 03_vq → 04_grain → 06_compare, not this page.
@@ -43,7 +42,8 @@ input:
   index: index
   select: dialogue-v1
 
-# CIP-0024 Class B — main-run codes joined in compute, not on Name.
+# Points and their codes for scripts/run_multiverse.py. They are phrase grain,
+# so they are declared here and not joined onto the index row.
 phrases:
   type: yaml
   filename: phrases.yml
@@ -66,9 +66,8 @@ output:
     - multiverse_summary
     - multiverse_md
     - n_configs
-    - pipeline_dag
-    - stage_params_md
-    - store_status
+
+store_status: true
 
 viewer:
   - liquid: |
@@ -92,32 +91,9 @@ viewer:
       configurations. Cluster-count 25/60 and extra lens runs are a
       03→04→06 refit, not this page.
 
-  - liquid: |
-      ## Pipeline (CIP-0023 / CIP-0024)
-
-      Graph of the reconstruction as done — edges discovered from
-      declared interface stores on each stage; `_data/corpus/pipeline.yml`
-      only overlays titles and multiverse cost / paper-axis metadata.
-      Expand a stage via **focus_stage** to see declared parameters and
-      cost classes (`aggregate` / `refit` / `llm` / `display`). Phase 1
-      **Run** only products the five paper **aggregate** axes below —
-      ticking a whole refit/LLM stage is recorded on the graph for later,
-      not executed here.
-
-  - type: PlotlyFigure
-    field: pipeline_dag
-    size:
-      mode: container
-      observe: true
-      aspect_ratio: 16/9
-
-  - liquid: |
-      ### Focused stage parameters
-
-      {{ stage_params_md }}
-    watch:
-      - stage_params_md
-      - focus_stage
+  # The pipeline graph and the stage parameter table need a manifest that a
+  # page cannot supply to the admitted functions. They return with referia
+  # CIP-0023 Phase 3. _data/corpus/pipeline.yml is kept for that.
 
   - liquid: |
       ## Paper reconstruction
@@ -178,25 +154,6 @@ viewer:
   # Run: python scripts/run_multiverse.py  (or Compute._run_analysis_multiverse).
 
 review:
-  - type: precompute
-    specifications:
-      - function: named_store_status
-        field: store_status
-        refresh: true
-      - function: pipeline_dag_figure
-        field: pipeline_dag
-        refresh: true
-      - function: pipeline_stage_params_md
-        field: stage_params_md
-        refresh: true
-        row_args:
-          focus_stage: focus_stage
-
-  - type: Text
-    field: focus_stage
-    args:
-      description: Focus stage id (e.g. 07_part_b, 03_vq, 11_multiverse)
-
   - type: Checkbox
     field: axis_definitions
     args:
