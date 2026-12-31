@@ -341,6 +341,8 @@ execute: []
 
 review:
   # Step 7 — seed k=1 if scores are empty (CIP-0015). Field check, not a checkpoint.
+  # refresh must stay false: subject_grain_fit ignores force_refit, so true would
+  # refit on every open and the next save would lose the confirmed splits.
   - type: precompute
     specifications:
       - function: subject_grain_fit
@@ -353,7 +355,7 @@ review:
           - topic_parent
           - topic_tree
           - focus_topic
-        refresh: true
+        refresh: false
         row_args:
           embeddings: codebook_embeddings
           phrases: codebook_phrases
