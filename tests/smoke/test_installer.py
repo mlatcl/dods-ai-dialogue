@@ -12,6 +12,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def test_isolated_copy_has_no_local_stores(isolated_study: Path):
+    """A seeded or real corpus must not reach the copy, whole or in part."""
+    data = isolated_study / "_data"
+    corpus = {path.name for path in (data / "corpus").iterdir()}
+    assert corpus == {"constants.yml", "documents.example.yml", "pipeline.yml"}
+    stages = {p.name for p in data.glob("*/*") if p.parent.name != "corpus"}
+    assert stages == {"parameters.yml"}
+
+
 @pytest.mark.slow
 def test_install_script_with_dummies(isolated_study: Path):
     """Fresh venv + referia[llm] + dummy DOCX; then import and check."""
