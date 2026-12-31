@@ -5,8 +5,8 @@ permalink: /siding_kind/
 # Dialogue analysis — siding: extract kind reconstruction (CIP-001F)
 # =============================================================================
 #
-# Not a numbered pipeline stage. Reads _data/corpus/phrases.yml; writes
-# _data/corpus/kind_check.yml. Does not change extract, pack, or grain.
+# Not a numbered pipeline stage. Reads _data/corpus/phrases.parquet; writes
+# _data/corpus/kind_check.yml. Does not change extract, embed, or grain.
 # =============================================================================
 
 referia_config_version: 2
@@ -29,35 +29,26 @@ parameters:
   index: index
   select: dialogue-v1
 
-# Tiny one-row store. Do not load records.parquet (embeddings) for this check.
-input:
-  type: yaml
-  filename: constants.yml
-  directory: _data/corpus
-  index: index
-  select: dialogue-v1
-
-# Phrases packed by 02_embed: one row, shared by the whole page.
-constants:
-  type: parquet
-  filename: records.parquet
-  directory: _data/corpus
-  index: Name
-  select: corpus
-  select_columns:
-    - Name
-    - phrases
-    - groups
-    - doc_ids
-    - phrase_ids
-    - verified
-    - kinds
+# Phrases come from 02_embed, along the chain, without their vectors.
+inherit:
+  directory: .
+  filename: 02_embed.md
+  along: output
+  ignore_columns:
+    - embedding
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 output:
   type: yaml
   filename: kind_check.yml
   directory: _data/corpus
   index: index
+  select: dialogue-v1
   strict_columns: false
   columns:
     - kind_check
@@ -76,8 +67,8 @@ viewer:
       Siding: Access the phrase table, Assess whether kinds are
       lexical, Address a reconstruction check. Not in the paper.
 
-      **Access.** Data: `_data/corpus/phrases.yml` (phrase text and extract
-      `kind`). Does not load the embedding pack. Writes
+      **Access.** Data: `_data/corpus/phrases.parquet` (phrase text and extract
+      `kind`). Does not load the embeddings. Writes
       `_data/corpus/kind_check.yml`.
 
       **Assess.** Five-fold tf-idf + linear model vs majority /
@@ -106,7 +97,7 @@ viewer:
       ## What this page is
 
       A **siding**, not stage 12. This page does **not** load the
-      embedding pack. **Run kind check** reads `phrases.yml` then fits
+      embeddings. **Run kind check** reads `phrases.parquet` then fits
       a bag-of-words classifier with 5-fold stratified
       cross-validation and asks whether those labels are reconstructable
       from the phrase text.
@@ -124,6 +115,7 @@ viewer:
   - type: PopulateButton
     field: _run_kind_check
     args:
+      grain: corpus
       description: Run 5-fold kind check
       target: kind_check_md
       compute: &kind_compute
@@ -136,13 +128,14 @@ viewer:
           - kind_check_md
           - n_kind_phrases
         refresh: true
-        row_args:
-          phrases: phrases
-          groups: groups
-          doc_ids: doc_ids
-          phrase_ids: phrase_ids
+        column_args:
+          phrases: phrase
+          groups: group
+          doc_ids: doc_id
+          phrase_ids: phrase_id
           verified: verified
-          kinds: kinds
+          kinds: kind
+        row_args:
           n_folds: n_folds
           seed: seed
           model: model
@@ -196,8 +189,8 @@ Assess extract-kind consistency (siding Address). Off the main line. Five-fold b
 Siding: Access the phrase table, Assess whether kinds are
 lexical, Address a reconstruction check. Not in the paper.
 
-**Access.** Data: `_data/corpus/phrases.yml` (phrase text and extract
-`kind`). Does not load the embedding pack. Writes
+**Access.** Data: `_data/corpus/phrases.parquet` (phrase text and extract
+`kind`). Does not load the embeddings. Writes
 `_data/corpus/kind_check.yml`.
 
 **Assess.** Five-fold tf-idf + linear model vs majority /

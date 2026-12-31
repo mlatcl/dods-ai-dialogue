@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the analysis-choice product for 11_multiverse.
 
-A page cannot call this yet: the function takes joined rows, not columns.
+A page cannot call this yet: the function takes rows, not columns.
 Writes ``_data/corpus/analysis_multiverse.yml``. No API calls.
 
 Usage (from study root, venv active):
@@ -12,6 +12,19 @@ Usage (from study root, venv active):
 from __future__ import annotations
 
 from stage import Stage
+
+
+# What the function reads from each coded point.
+POINT_COLUMNS = (
+    "basis",
+    "format",
+    "doc_id",
+    "round",
+    "session_type",
+    "quote_support",
+    "unit_id",
+    "extract_text",
+)
 
 
 def main() -> int:
@@ -25,7 +38,9 @@ def main() -> int:
         "axis_thresholds",
         "axis_rounds",
     )
-    summary, md, n_configs = stage.compute._run_analysis_multiverse(**params)
+    summary, md, n_configs = stage.compute._run_analysis_multiverse(
+        points=stage.rows(*POINT_COLUMNS), **params
+    )
     if not n_configs:
         print(md)
         return 1

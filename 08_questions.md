@@ -29,18 +29,24 @@ parameters:
   index: index
   select: dialogue-v1
 
-# Units packed by 01_chunk: one row, aligned lists.
-input:
-  type: parquet
-  filename: unit_contexts.parquet
-  directory: _data/corpus
-  index: Name
+# Units come from 01_chunk, along the chain.
+inherit:
+  directory: .
+  filename: 01_chunk.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 output:
   type: yaml
   filename: question_types.yml
   directory: _data/corpus
   index: Name
+  select: corpus
   strict_columns: false
   columns:
     - question_type_rows
@@ -57,7 +63,7 @@ viewer:
       coverage, Address the confound for Part B.
 
       **Access.** Data: preceding bot question on chatbot units
-      (`chunks.yml` `context`, reached via the packed corpus row).
+      (`chunks.yml` `context`, inherited from `01_chunk`).
       Writes `_data/corpus/question_types.yml` (counts and shares). Local
       regex only.
 
@@ -68,7 +74,7 @@ viewer:
       **Address.** Was the Part B experience gap because the bot asked
       for stories? Paper story: only 0.3% of chatbot questions asked
       directly for experience. Whether the *answer* was
-      experience-grounded still needs `grounds.yml` from 07.
+      experience-grounded still needs `grounds.parquet` from 07.
       Part B headline shares live upstream on **07_part_b**.
 
   - liquid: |
@@ -100,12 +106,13 @@ viewer:
       ~0.3% of bot questions ask about experience — so the Part B
       experience gap is not "the bot asked for stories." This stage
       reports how often the bot *asked*. Whether the *answer* was
-      experience-grounded still needs `grounds.yml` from 07. Part B
+      experience-grounded still needs `grounds.parquet` from 07. Part B
       headline shares live upstream on **07_part_b**.
 
   - type: PopulateButton
     field: _run_questions
     args:
+      grain: corpus
       description: Count question types
       target: question_type_md
       compute: &q_compute
@@ -115,9 +122,9 @@ viewer:
           - question_type_md
           - n_chatbot_units
         refresh: true
-        row_args:
-          contexts: contexts
-          formats: formats
+        column_args:
+          contexts: context
+          formats: format
 
 review:
   - type: precompute
@@ -128,9 +135,9 @@ review:
           - question_type_md
           - n_chatbot_units
         refresh: true
-        row_args:
-          contexts: contexts
-          formats: formats
+        column_args:
+          contexts: context
+          formats: format
 
   - type: Markdown
     field: question_type_md
@@ -148,7 +155,7 @@ Nested loop: Access chatbot context, Assess question-type
 coverage, Address the confound for Part B.
 
 **Access.** Data: preceding bot question on chatbot units
-(`chunks.yml` `context`, reached via the packed corpus row).
+(`chunks.yml` `context`, inherited from `01_chunk`).
 Writes `_data/corpus/question_types.yml` (counts and shares). Local
 regex only.
 
@@ -159,7 +166,7 @@ usable without the experience-gap question.
 **Address.** Was the Part B experience gap because the bot asked
 for stories? Paper story: only 0.3% of chatbot questions asked
 directly for experience. Whether the *answer* was
-experience-grounded still needs `grounds.yml` from 07.
+experience-grounded still needs `grounds.parquet` from 07.
 Part B headline shares live upstream on **07_part_b**.
 
 ## Paper reconstruction

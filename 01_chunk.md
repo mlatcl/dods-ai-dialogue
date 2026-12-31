@@ -48,6 +48,7 @@ input:
   filename: documents.yml
   directory: _data/corpus
   index: Name
+  mapping: {}
 
 # Step 2 — list-in-one-field on the document row (CIP-0013 contract).
 cache:
@@ -113,19 +114,6 @@ output:
     - text_layer
     - recogniser_score
     - recogniser_rationale
-
-# One row of aligned unit columns for 08_questions.
-pack:
-  type: parquet
-  filename: unit_contexts.parquet
-  directory: _data/corpus
-  index: Name
-  pack:
-    columns:
-      contexts: context
-      formats: format
-      unit_ids: unit_id
-    index_value: corpus
 
 store_status: true
 

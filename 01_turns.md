@@ -37,6 +37,7 @@ input:
   directory: _data/corpus
   index: index
   select: dialogue-v1
+  mapping: {}
 
 # CIP-0024: hand roster for rebuild (not ``documents:`` — reserved).
 roster:
@@ -75,22 +76,6 @@ output:
     - format
     - filename
     - text
-
-# One row of aligned turn columns for 10_sequence.
-pack:
-  type: parquet
-  filename: turn_columns.parquet
-  directory: _data/corpus
-  index: Name
-  pack:
-    columns:
-      turn_doc_ids: doc_id
-      turn_indices: turn_i
-      turn_speakers: speaker
-      turn_texts: text
-      turn_facilitators: facilitator
-      turn_rounds: round
-    index_value: corpus
 
 store_status: true
 
@@ -153,7 +138,7 @@ viewer:
       example turns. No spoken text.
 
       Rebuild with `python scripts/run_turns.py`, then reload this page.
-      It saves `turns.yml` and the pack that `10_sequence` reads.
+      It saves `turns.yml`, which `10_sequence` reads.
 
   - type: Section
     title: Turn parameters

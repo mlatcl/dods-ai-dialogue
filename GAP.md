@@ -44,7 +44,7 @@ numbers until the P0 items are closed.
 | JSD on format topic mix | `stats` / `soft_lenses` | `06_compare` JSD base 2 | Results: JSD = 0.006 | Ready as analogue |
 | Seven grounds codes | `04_part_b` `grounds.py` | `07_grounds` `llm_classify_grounds` | Table 2 coding | Ready to run (LLM) |
 | Document-weighted Part B shares | `04_part_b` `grounds.part_b` | `07_part_b` `run_basis_share_compare` | Table 2; 17.7% vs 4.1% experience | Ready |
-| Question-type stress test (0.3% experience questions) | `grounds.question_types` | `08_questions` regex | Results paragraph | Ready (needs `grounds.yml`) |
+| Question-type stress test (0.3% experience questions) | `grounds.question_types` | `08_questions` regex | Results paragraph | Ready (needs `grounds.parquet`) |
 | Labelled workshop speaker turns | `access.Labels` / `build_turns` | `01_turns` `run_rebuild_speaker_turns` | Exploratory (grain for 10) | Ready (run Rebuild + Save) |
 | Stories-follow-stories (labelled spring speaker turns) | `sequence.py` via `05_validation` | `10_sequence` on `turns.yml` + 07 codes | Exploratory analysis | Reconstructed (17 files / 2126 turns; story holds) |
 | Word-list floor | `05_validation` | `09_validate` `run_wordlist_floor` | Validation of experience coding | Ready |
@@ -139,7 +139,7 @@ differ (P1).
 6. Run `07_grounds` Classify all + Save when you intend to spend API
    cost (~1888 calls; CIP-001D). Then **07_part_b** Compute for
    document-weighted shares, then 08 / 09. `siding_basis` stays empty
-   until Classify all has filled `grounds.yml`.
+   until Classify all has filled `grounds.parquet`.
 7. Optional: `siding_kind` / `siding_lens` after 02 / 04 Save (no API).
 8. Canonical paper numbers stay on `Run(replay=True)` until you
    deliberately replace them with this grain.

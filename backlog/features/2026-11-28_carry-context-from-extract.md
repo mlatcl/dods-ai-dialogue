@@ -49,3 +49,5 @@ Task created with Proposed status from accepted CIP-0001.
 `chunks.yml`. `extracts.parquet` does not carry the context columns: they
 come down the inherited input, which still reads `chunks.yml` once. On a
 synthetic corpus every store from `02_extract` to `09_validate` is unchanged.
+
+`08_questions` inherits `01_chunk`, which owns the bot question it reads.

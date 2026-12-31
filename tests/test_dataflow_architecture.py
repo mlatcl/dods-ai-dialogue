@@ -34,26 +34,6 @@ STAGES = sorted(
 )
 
 
-# Stages that still read or write packed stores, so they cannot inherit yet.
-# Whether phrases.yml and grounds.yml move to parquet comes first: see backlog
-# 2026-11-28_decide-yaml-to-parquet. Strict, so a stage that is fixed must be
-# taken off this list.
-PACKED_STAGES = (
-    "01_chunk",
-    "01_turns",
-    "02_embed",
-    "03_vq",
-    "05_distance",
-    "06_compare",
-    "07_grounds",
-    "07_part_b",
-    "08_questions",
-    "09_validate",
-    "10_sequence",
-    "11_multiverse",
-)
-
-
 def _frontmatter(stage: str) -> dict[str, Any]:
     text = (ROOT / f"{stage}.md").read_text(encoding="utf-8")
     match = re.match(r"\A---\n(.*?)\n---", text, re.S)
@@ -139,18 +119,7 @@ def test_at_least_one_stage_is_a_root():
     assert any(_parent(stage) is None for stage in STAGES), "no stage starts the chain"
 
 
-@pytest.mark.parametrize(
-    "stage",
-    [
-        pytest.param(
-            stage,
-            marks=pytest.mark.xfail(
-                stage in PACKED_STAGES, reason="reads or writes a packed store", strict=True
-            ),
-        )
-        for stage in STAGES
-    ],
-)
+@pytest.mark.parametrize("stage", STAGES)
 def test_stage_inherits_along_the_grain(stage):
     # A grain-changing inherit without along: is rejected by lynguine when the
     # Interface loads, which test_stage_never_reads_and_writes_the_same_store does.

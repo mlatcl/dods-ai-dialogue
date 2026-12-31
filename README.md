@@ -39,7 +39,7 @@ Run in directory order. Shared stores live in `_data/corpus/`.
 1. `01_chunk` — catalog and segment units
 2. `01_turns` — labelled workshop speaker turns (Access grain for 10)
 3. `02_extract` — extract concern/benefit/condition phrases
-4. `02_embed` — embed those phrases and pack the corpus
+4. `02_embed` — embed those phrases
 5. `03_vq` — vector quantisation (`n_vq: 40`)
 6. `04_grain` — lenses on the codebook
 7. `05_distance` — extra EMD / MDS (not in the paper; the paper uses JSD)
@@ -77,22 +77,28 @@ All writable analysis artefacts sit under `_data/`:
 - `_data/01_chunk/`, `_data/02_embed/`, … — per-stage `parameters.yml`, caches,
   and intermediate products
 
-Admitted functions see only the columns a page passes to them, so later
-stages read one row of aligned lists. Each pack is written by Save on the
-stage that owns the data:
+Stages pass data on by `inherit:`, and each store is written by one stage.
+The tables that more than one stage uses are:
 
-| Pack | Written by | Read by |
-|------|------------|---------|
-| `unit_contexts.parquet` | `01_chunk` | 08 |
-| `turn_columns.parquet` | `01_turns` (`scripts/run_turns.py`) | 10 |
-| `records.parquet` | `02_embed` | 03, 05, 06, `siding_kind`, `siding_lens` |
-| `phrase_grounds.parquet` | `07_grounds` | `07_part_b`, 09, 10, `siding_basis` |
+| Store | Written by | Holds |
+|-------|------------|-------|
+| `chunks.yml` | `01_chunk` | one row per unit |
+| `turns.yml` | `01_turns` (`scripts/run_turns.py`) | one row per speaker turn |
+| `extracts.parquet` | `02_extract` | one row per unit, with its phrases |
+| `phrases.parquet` | `02_embed` | one row per phrase, with its embedding |
+| `codebook.parquet` | `03_vq` | one row; `cluster_ids` follows the order of `phrases.parquet` |
+| `grounds.parquet` | `07_grounds` | one row per coded point |
 
-A corpus saved before these packs existed needs them built once. This makes
-no API calls:
+A stage that needs a second table of a different grain declares it as a
+read-only store and reads columns from it with `store_args`: 05, 06 and
+`siding_lens` read `phrases.parquet`, and 10 reads `turns.yml`.
+
+Phrases and codes were `phrases.yml`, `grounds.yml` and `records.parquet`
+before. Convert a corpus saved that way once. This makes no API calls, and it
+leaves the old files in place:
 
 ```bash
-python scripts/pack_corpus.py
+python scripts/convert_stores.py
 ```
 
 Stage *pages* stay at the repo root (`01_chunk.md`, …) for permalink URLs.
@@ -235,9 +241,8 @@ markdown page or in `parameters.yml`.
 referia run --root . --dry-run
 ```
 
-Run the whole chain rather than using `--to` or `--from`. referia does not see
-a store listed inside an `hstack`, so `--to 06_compare` leaves out `03_vq` and
-`04_grain`, and `--from 02_extract` leaves out `10_sequence`.
+`--to` and `--from` run part of the chain, with the stages it depends on or that
+depend on it.
 
 - `02_extract`, `02_embed` and `07_grounds` call OpenAI. Rows that already
   have a result are skipped unless `--refresh` is given.
@@ -249,14 +254,14 @@ a store listed inside an `hstack`, so `--to 06_compare` leaves out `03_vq` and
   marked when its phrase changes.
 - `03_vq` keeps its codebook when the vectors change. Refit it with
   `--only 03_vq --refresh`.
-- Keep the caches in `_data/01_turns/` and `_data/07_grounds/`. A run saves
-  every stage, and without its cache `01_turns` saves an empty `turns.yml`.
+- Keep the cache in `_data/01_turns/`. A run saves every stage, and without its
+  cache `01_turns` saves an empty `turns.yml`. Keep those in `_data/02_embed/`
+  and `_data/07_grounds/` too: without them a run pays for every unit again.
 
 [Running and checking a study](https://github.com/mlatcl/dods/blob/main/docs/running-a-study.md)
 has the details.
 
-`tests/test_dataflow_architecture.py` checks the DODS data-flow rules. Stages
-that still use packed stores are listed there as expected failures.
+`tests/test_dataflow_architecture.py` checks the DODS data-flow rules.
 
 ## Serve
 

@@ -4,7 +4,7 @@ title: "Add select_columns to parquet inputs"
 status: "Proposed"
 priority: "Low"
 created: "2026-11-28"
-last_updated: "2026-11-28"
+last_updated: "2026-12-31"
 category: "features"
 related_cips: ["0001"]
 owner: "Neil D. Lawrence"
@@ -41,3 +41,8 @@ Remember `unit_id` is the parquet index, not a column; do not list it in `select
 
 ### 2026-11-28
 Task created with Proposed status from accepted CIP-0001.
+
+### 2026-12-31
+`records.parquet` is no longer written. 05, 06 and `siding_lens` list the
+columns they read from `phrases.parquet`; only 05 reads the embeddings beside
+`03_vq`. `siding_kind` inherits the table without them.

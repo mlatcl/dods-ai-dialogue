@@ -18,8 +18,8 @@ permalink: /02_extract/
 #   parameters    _data/02_extract/parameters.yml
 #   input         _data/corpus/chunks.yml        (inherited from 01_chunk)
 #   output        _data/corpus/extracts.parquet   (unit grain: payload + phrases)
-# 07_grounds joins this parquet (not a yaml.gz). 02_embed reads it, embeds,
-# explodes phrases.yml, and packs records.parquet.
+# 02_embed and 07_grounds inherit this page. 02_embed adds the vectors and
+# writes phrases.parquet.
 # LLMManager diskcache is API-cost only.
 # =============================================================================
 
@@ -29,7 +29,7 @@ description: >
   Address extract (+ Assess quote_support). LLM-extract short concern /
   benefit / condition phrases from each unit (paper-faithful prompt in
   _data/02_extract/parameters.yml). Output is _data/corpus/extracts.parquet, unit grain.
-  Embed and pack are 02_embed.
+  Embed is 02_embed.
 date: 2026-10-29
 seq: 20
 
@@ -91,7 +91,7 @@ viewer:
       `01_chunk`). Loaded as listing rows. Extract writes
       `_data/corpus/extracts.parquet` (one row per unit: payload and nested
       `extraction_phrases`). That parquet is the extract. 07 joins it.
-      02_embed reads it. The tall `phrases.yml` table is an Access
+      02_embed reads it. The tall `phrases.parquet` table is an Access
       reshape on 02_embed Save, not a second extract.
 
       **Assess.** Fuzzy match of each supporting quote against the unit
@@ -283,7 +283,7 @@ review:
 
 # AI dialogue formats — extract phrases
 
-Address extract (+ Assess quote_support). LLM-extract short concern / benefit / condition phrases from each unit (paper-faithful prompt in _data/02_extract/parameters.yml). Output is _data/corpus/extracts.parquet, unit grain. Embed and pack are 02_embed.
+Address extract (+ Assess quote_support). LLM-extract short concern / benefit / condition phrases from each unit (paper-faithful prompt in _data/02_extract/parameters.yml). Output is _data/corpus/extracts.parquet, unit grain. Embed is 02_embed.
 
 ## Access / Assess / Address
 
@@ -294,7 +294,7 @@ Assess the quote.
 `01_chunk`). Loaded as listing rows. Extract writes
 `_data/corpus/extracts.parquet` (one row per unit: payload and nested
 `extraction_phrases`). That parquet is the extract. 07 joins it.
-02_embed reads it. The tall `phrases.yml` table is an Access
+02_embed reads it. The tall `phrases.parquet` table is an Access
 reshape on 02_embed Save, not a second extract.
 
 **Assess.** Fuzzy match of each supporting quote against the unit

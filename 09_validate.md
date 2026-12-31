@@ -29,24 +29,24 @@ parameters:
   index: index
   select: dialogue-v1
 
-# Coded points packed by 07_grounds: one row, aligned lists.
-input:
-  type: parquet
-  filename: phrase_grounds.parquet
-  directory: _data/corpus
-  index: Name
-  select_columns:
-    - Name
-    - quotes
-    - bases
-    - groups
-    - doc_ids
+# Coded points come from 07_grounds, along the chain.
+inherit:
+  directory: .
+  filename: 07_grounds.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 output:
   type: yaml
   filename: wordlist.yml
   directory: _data/corpus
   index: Name
+  select: corpus
   strict_columns: false
   columns:
     - wordlist_rows
@@ -61,8 +61,8 @@ viewer:
       Nested loop: Access quotes, Assess explicit experience language,
       Address a floor on the Part B coding.
 
-      **Access.** Data: each point's own supporting quote from the
-      phrase store (via the packed corpus row). Writes
+      **Access.** Data: each point's own supporting quote, from the
+      coded points inherited from `07_grounds`. Writes
       `_data/corpus/wordlist.yml`. Local regex only.
 
       **Assess.** First-person / family / work markers in
@@ -100,7 +100,7 @@ viewer:
       can refuse them).
 
       **What you should see:** hit rates by format, optionally crossed
-      with 07 bases when `grounds.yml` exists.
+      with 07 bases when `grounds.parquet` exists.
 
       **Waiting on another stage:** own-words recode (format-blind
       second coding of labelled spring workshop points) and hand-check
@@ -109,6 +109,7 @@ viewer:
   - type: PopulateButton
     field: _run_wordlist
     args:
+      grain: corpus
       description: Count word-list hits
       target: wordlist_md
       compute: &wl_compute
@@ -117,11 +118,11 @@ viewer:
           - wordlist_rows
           - wordlist_md
         refresh: true
-        row_args:
-          quotes: quotes
-          bases: bases
-          groups: groups
-          doc_ids: doc_ids
+        column_args:
+          quotes: quote
+          bases: basis
+          groups: format
+          doc_ids: doc_id
 
 review:
   - type: precompute
@@ -131,11 +132,11 @@ review:
           - wordlist_rows
           - wordlist_md
         refresh: true
-        row_args:
-          quotes: quotes
-          bases: bases
-          groups: groups
-          doc_ids: doc_ids
+        column_args:
+          quotes: quote
+          bases: basis
+          groups: format
+          doc_ids: doc_id
 
   - type: Markdown
     field: wordlist_md
@@ -152,8 +153,8 @@ Assess word-list floor on Part B. Flag quotes that contain first-person / family
 Nested loop: Access quotes, Assess explicit experience language,
 Address a floor on the Part B coding.
 
-**Access.** Data: each point's own supporting quote from the
-phrase store (via the packed corpus row). Writes
+**Access.** Data: each point's own supporting quote, from the
+coded points inherited from `07_grounds`. Writes
 `_data/corpus/wordlist.yml`. Local regex only.
 
 **Assess.** First-person / family / work markers in

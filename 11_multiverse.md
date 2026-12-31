@@ -35,32 +35,24 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
-  type: yaml
-  filename: constants.yml
-  directory: _data/corpus
-  index: index
-  select: dialogue-v1
-
-# Points and their codes for scripts/run_multiverse.py. They are phrase grain,
-# so they are declared here and not joined onto the index row.
-phrases:
-  type: yaml
-  filename: phrases.yml
-  directory: _data/corpus
-  index: phrase_id
-
-grounds:
-  type: yaml
-  filename: grounds.yml
-  directory: _data/corpus
-  index: phrase_id
+# Coded points come from 07_grounds, along the chain.
+inherit:
+  directory: .
+  filename: 07_grounds.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
 output:
   type: yaml
   filename: analysis_multiverse.yml
   directory: _data/corpus
   index: index
+  select: dialogue-v1
   strict_columns: false
   columns:
     - multiverse_summary
@@ -76,8 +68,8 @@ viewer:
       This stage is **Address** of robustness. Access is the main-run
       07 store.
 
-      **Access.** Data: `_data/corpus/grounds.yml` (main-run 07 codes) and the
-      packed corpus fields those codes join. Writes
+      **Access.** Data: `_data/corpus/grounds.parquet` (main-run 07 codes with
+      their unit's context), inherited from `07_grounds`. Writes
       `_data/corpus/analysis_multiverse.yml`. One coding source; 216 configs,
       not 1080 LLM jobs.
 
@@ -210,8 +202,8 @@ Address analysis-choice product. Paper reconstruction of the Bell et al. 2022 mu
 This stage is **Address** of robustness. Access is the main-run
 07 store.
 
-**Access.** Data: `_data/corpus/grounds.yml` (main-run 07 codes) and the
-packed corpus fields those codes join. Writes
+**Access.** Data: `_data/corpus/grounds.parquet` (main-run 07 codes with
+their unit's context), inherited from `07_grounds`. Writes
 `_data/corpus/analysis_multiverse.yml`. One coding source; 216 configs,
 not 1080 LLM jobs.
 

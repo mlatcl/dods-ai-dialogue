@@ -2,8 +2,7 @@
 """Rebuild the speaker turns for 01_turns from the workshop DOCX.
 
 A page cannot do this: the admitted function is given paragraphs and may
-not read files. Writes ``turns.yml`` and ``turn_columns.parquet`` in
-``_data/corpus/``. Nothing is written when no turns are found, so a missing
+not read files. Writes ``turns.yml`` in ``_data/corpus/``. Nothing is written when no turns are found, so a missing
 ``files/`` folder cannot empty the saved stores. No API calls.
 
 Facilitator names come from the gitignored ``local.yml`` as well as the
@@ -49,7 +48,7 @@ def main() -> int:
         return 1
     stage.save(turns=turns, turns_md=md, n_turns=n_turns)
     print(f"Used {len(params['facilitator_names'])} facilitator names.")
-    print(f"Wrote _data/corpus/turns.yml and turn_columns.parquet ({n_turns} turns)")
+    print(f"Wrote _data/corpus/turns.yml ({n_turns} turns)")
     return 0
 
 

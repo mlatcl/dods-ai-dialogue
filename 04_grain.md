@@ -78,8 +78,6 @@ output:
     - pending_proposal
     - split_undo
     - notes
-    - cluster_ids
-    - vq_mass
 
 store_status: true
 
@@ -127,7 +125,7 @@ viewer:
 
       **Parameters** `{% if store_status.parameters.exists %}{{ store_status.parameters.path }}{% else %}absent — _data/04_grain/parameters.yml{% endif %}`
 
-      **Input** `{% if store_status.input.exists %}{{ store_status.input.path }} · {{ store_status.input.size_human }}{% else %}absent — run 03_vq{% endif %}`
+      **Input** the codebook inherited from `03_vq` (`_data/corpus/codebook.parquet`)
 
       **Output** `{% if store_status.output.exists %}{{ store_status.output.path }} · {{ store_status.output.mtime }} · {{ store_status.output.size_human }}{% else %}absent — seed fit writes scores.yml{% endif %}`
 
@@ -288,7 +286,7 @@ viewer:
           sigma2: sigma2
           sigma2_mode: sigma2_mode
           em_accept: em_accept
-          seed: seed
+          seed: grain_seed
           kmeans_init: kmeans_init
           kmeans_n_init: kmeans_n_init
           kmeans_max_iter: kmeans_max_iter
@@ -327,7 +325,7 @@ viewer:
           sigma2: sigma2
           sigma2_mode: sigma2_mode
           em_accept: em_accept
-          seed: seed
+          seed: grain_seed
           kmeans_init: kmeans_init
           kmeans_n_init: kmeans_n_init
           kmeans_max_iter: kmeans_max_iter
@@ -364,7 +362,7 @@ review:
           sigma2: sigma2
           sigma2_mode: sigma2_mode
           em_accept: em_accept
-          seed: seed
+          seed: grain_seed
           kmeans_init: kmeans_init
           kmeans_n_init: kmeans_n_init
           kmeans_max_iter: kmeans_max_iter
@@ -383,16 +381,6 @@ review:
         args:
           k: 1
           force_refit: false
-      - function: identity
-        field: cluster_ids
-        refresh: true
-        row_args:
-          value: cluster_ids
-      - function: identity
-        field: vq_mass
-        refresh: true
-        row_args:
-          value: vq_mass
       # subject_grain_ensure_seed_names — stay C (lynguine CIP-0020).
       # Call Compute._subject_grain_ensure_seed_names from a notebook / driver.
 

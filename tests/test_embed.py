@@ -51,9 +51,9 @@ def embedder(monkeypatch) -> list[str]:
     return sent
 
 
-def _records(study: Path) -> dict:
-    path = study / "_data" / "corpus" / "records.parquet"
-    return pq.ParquetFile(path).read().to_pylist()[0]
+def _phrases(study: Path) -> list[dict]:
+    path = study / "_data" / "corpus" / "phrases.parquet"
+    return pq.ParquetFile(path).read().to_pylist()
 
 
 def _open(study: Path):
@@ -73,17 +73,16 @@ def _press(reviewer) -> None:
     assert not failed
 
 
-def test_save_packs_what_embed_returned(study, embedder):
+def test_save_writes_what_embed_returned(study, embedder):
     reviewer = _open(study)
     _press(reviewer)
     assert embedder
     reviewer._data.save_flows()
-    records = _records(study)
-    assert len(records["phrases"]) == len(embedder)
-    assert {len(vector) for vector in records["embeddings"]} == {3}
-    for column in ("doc_ids", "source_files", "groups", "kinds", "unit_ids", "phrase_ids"):
-        assert len(records[column]) == len(embedder)
-        assert None not in records[column], column
+    phrases = _phrases(study)
+    assert [row["phrase"] for row in phrases] == embedder
+    assert {len(row["embedding"]) for row in phrases} == {3}
+    for column in ("doc_id", "filename", "group", "kind", "unit_id", "phrase_id"):
+        assert None not in [row[column] for row in phrases], column
 
 
 def test_vectors_are_there_when_the_page_opens_again(study, embedder):
@@ -96,8 +95,9 @@ def test_vectors_are_there_when_the_page_opens_again(study, embedder):
         assert all(p["embedding"] for p in data.get_value_column("embedded_phrases"))
 
 
-def test_saving_without_embed_keeps_the_pack(study, embedder):
-    before = _records(study)
+def test_saving_without_vectors_keeps_the_phrases(study, embedder):
+    before = _phrases(study)
+    (study / "_data" / "02_embed" / "_embed_cache.parquet").unlink()
     _open(study)._data.save_flows()
-    assert _records(study) == before
+    assert _phrases(study) == before
     assert not embedder

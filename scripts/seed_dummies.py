@@ -21,12 +21,12 @@ import sys
 from pathlib import Path
 
 import yaml
-from pack_corpus import build, write
+from convert_stores import cache_rows, write
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "_data" / "corpus" / "documents.example.yml"
 DOCUMENTS = ROOT / "_data" / "corpus" / "documents.yml"
-RECORDS = ROOT / "_data" / "corpus" / "records.parquet"
+PHRASES = ROOT / "_data" / "corpus" / "phrases.parquet"
 LOCAL_EXAMPLE = ROOT / "local.example.yml"
 LOCAL = ROOT / "local.yml"
 PARAM_FILES = (
@@ -130,23 +130,27 @@ def _synthetic_rows() -> tuple[list[dict], list[dict], list[dict]]:
                 **doc,
             }
             phrases.append({**point, "extract_text": unit["text"]})
-            grounds.append({**point, "basis": bases[(i + d) % len(bases)]})
+            grounds.append(
+                {
+                    **point,
+                    "basis": bases[(i + d) % len(bases)],
+                    "extract_text": unit["text"],
+                }
+            )
     return units, phrases, grounds
 
 
 def _ensure_minimal_corpus(*, force: bool) -> None:
     """A tiny synthetic corpus, so that every later stage can open.
 
-    Written only when there is no packed corpus: a real one is never touched.
+    Written only when there is no corpus: a real one is never touched.
     """
     import numpy as np
-    import pandas as pd
 
-    corpus = RECORDS.parent
+    corpus = PHRASES.parent
     corpus.mkdir(parents=True, exist_ok=True)
-    if RECORDS.is_file() and not force:
-        # scripts/pack_corpus.py adds the packs to a real corpus when asked.
-        print(f"Keeping {RECORDS.relative_to(ROOT)} and the stores beside it")
+    if PHRASES.is_file() and not force:
+        print(f"Keeping {PHRASES.relative_to(ROOT)} and the stores beside it")
         return
 
     units, phrases, grounds = _synthetic_rows()
@@ -155,37 +159,39 @@ def _ensure_minimal_corpus(*, force: bool) -> None:
     centres = np.eye(n_cells)
     rng = np.random.default_rng(0)
     embeddings = centres[cells] + 0.05 * rng.normal(size=(len(phrases), n_cells))
-    frames = {
-        "records.parquet": {
-            "Name": "corpus",
-            "phrases": [row["phrase"] for row in phrases],
-            "embeddings": embeddings.tolist(),
-            "doc_ids": [row["doc_id"] for row in phrases],
-            "source_files": [row["filename"] for row in phrases],
-            "groups": [row["group"] for row in phrases],
-        },
-        "codebook.parquet": {
-            "Name": "corpus",
-            "cluster_ids": cells,
-            "codebook_embeddings": centres.tolist(),
-            "codebook_phrases": [f"synthetic cell {c}" for c in range(n_cells)],
-            "vq_mass": [float(cells.count(c)) for c in range(n_cells)],
-        },
-    }
-    tables = {name: pd.DataFrame([row]) for name, row in frames.items()}
-    tables["extracts.parquet"] = pd.DataFrame(
+    phrases = [
+        {**row, "embedding": vector}
+        for row, vector in zip(phrases, embeddings.tolist(), strict=True)
+    ]
+    keep = ("phrase_id", "phrase", "kind", "quote", "quote_support", "verified")
+    extracts = [
         {
-            "unit_id": [row["unit_id"] for row in units],
+            "unit_id": unit["unit_id"],
+            "extraction_payload": "synthetic",
             "extraction_phrases": [
-                [
-                    {k: p[k] for k in ("phrase_id", "phrase", "kind", "quote")}
-                    for p in phrases
-                    if p["unit_id"] == row["unit_id"]
-                ]
-                for row in units
+                {key: p[key] for key in (*keep, "chunk_id", "doc_id")}
+                for p in phrases
+                if p["unit_id"] == unit["unit_id"]
             ],
         }
-    )
+        for unit in units
+    ]
+    codebook = {
+        "Name": "corpus",
+        "cluster_ids": cells,
+        "codebook_embeddings": centres.tolist(),
+        "codebook_phrases": [f"synthetic cell {c}" for c in range(n_cells)],
+        "vq_mass": [float(cells.count(c)) for c in range(n_cells)],
+    }
+    tables = {
+        corpus / "extracts.parquet": extracts,
+        corpus.parent / "02_embed" / "_embed_cache.parquet": cache_rows(
+            extracts, phrases
+        ),
+        corpus / "codebook.parquet": [codebook],
+        corpus / "grounds.parquet": grounds,
+        PHRASES: phrases,
+    }
     scores = {
         "Name": "corpus",
         "focus_topic": "T1",
@@ -200,22 +206,26 @@ def _ensure_minimal_corpus(*, force: bool) -> None:
         "uq_by_topic": {},
         "uq_spec": {},
     }
-    stores = {"chunks": units, "phrases": phrases, "grounds": grounds}
-    stores["scores"] = [scores]
-    for name, rows in stores.items():
-        path = corpus / f"{name}.yml"
-        if path.is_file() and not force:
-            raise SystemExit(
-                f"error: {path.relative_to(ROOT)} exists without records.parquet. "
-                "Refusing to put a synthetic corpus beside it."
-            )
-    for name, rows in stores.items():
+    stores = {
+        corpus / "chunks.yml": units,
+        corpus / "scores.yml": [scores],
+    }
+    if not force:
+        # records.parquet and the .yml tables are from before convert_stores.py.
+        older = ("records.parquet", "phrases.yml", "grounds.yml")
+        for path in (*stores, *tables, *(corpus / name for name in older)):
+            if path.is_file():
+                raise SystemExit(
+                    f"error: {path.relative_to(ROOT)} exists without "
+                    "phrases.parquet. Refusing to put a synthetic corpus beside "
+                    "it. Run scripts/convert_stores.py for an older corpus."
+                )
+    for path, rows in stores.items():
         text = yaml.safe_dump(rows, sort_keys=False, allow_unicode=True)
-        (corpus / f"{name}.yml").write_text(text, encoding="utf-8")
-    for name, frame in tables.items():
-        frame.to_parquet(corpus / name, index=False)
-    for name, table in build(corpus).items():
-        write(table, corpus / name)
+        path.write_text(text, encoding="utf-8")
+    # phrases.parquet goes last: it marks a complete corpus.
+    for path, rows in tables.items():
+        write(rows, path)
     print("Wrote a synthetic corpus to _data/corpus/")
 
 

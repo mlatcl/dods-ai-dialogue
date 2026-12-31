@@ -94,7 +94,7 @@ claim; bit-identical Table 1 is not expected under P1.
 
 | Your method | This stage | Estimator note | This grain (now) | Your published figure |
 |-------------|------------|----------------|------------------|------------------------|
-| Classify each extracted point into seven bases (personal experience, others’ experience, professional knowledge, principle, public example, project materials, unclear) | `07_grounds` (`llm_classify_grounds`) | Same Address; model default gpt-4.1-mini | `grounds.yml` filled (Classify all + Save done) | Table 2 coding scheme |
+| Classify each extracted point into seven bases (personal experience, others’ experience, professional knowledge, principle, public example, project materials, unclear) | `07_grounds` (`llm_classify_grounds`) | Same Address; model default gpt-4.1-mini | `grounds.parquet` filled (Classify all + Save done) | Table 2 coding scheme |
 
 Coding unit = extract point. Sampling unit for shares = document.
 
@@ -102,7 +102,7 @@ Coding unit = extract point. Sampling unit for shares = document.
 
 | Your method | This stage | Estimator note | This grain (now) | Your published figure |
 |-------------|------------|----------------|------------------|------------------------|
-| Per document: histogram of basis codes among its points; format mean = mean of those compositions; experience = personal + others; cluster bootstrap over documents; workshop − chatbot | `07_part_b` (`run_basis_share_compare`) | Same estimator on current `grounds.yml` | **Experience: workshop 22.9% vs chatbot 5.7%** (w−c 17.2; 95% CI 13.6–21.2) | **17.7% vs 4.1%** (w−c 13.6) |
+| Per document: histogram of basis codes among its points; format mean = mean of those compositions; experience = personal + others; cluster bootstrap over documents; workshop − chatbot | `07_part_b` (`run_basis_share_compare`) | Same estimator on current `grounds.parquet` | **Experience: workshop 22.9% vs chatbot 5.7%** (w−c 17.2; 95% CI 13.6–21.2) | **17.7% vs 4.1%** (w−c 13.6) |
 | Professional knowledge share (same weighting) | `07_part_b` | Same | Workshop 3.1% vs chatbot 0.3% (not “clear” at min_gap 3) | Table 2 professional row |
 | Full seven-way basis mix | `07_part_b` | B1 table | In compute / (Save writes `part_b.yml`) | Table 2 |
 

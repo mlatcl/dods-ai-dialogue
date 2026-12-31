@@ -99,7 +99,7 @@ from fastapi.testclient import TestClient
 from referia.web.app import create_app
 
 root = Path(%r)
-assert (root / "_data/corpus/records.parquet").is_file(), "missing smoke records.parquet"
+assert (root / "_data/corpus/phrases.parquet").is_file(), "missing smoke phrases.parquet"
 app = create_app(root=str(root), urls="permalink")
 with TestClient(app) as client:
     # Every page, on the synthetic corpus: a page whose compute lacks an input

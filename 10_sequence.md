@@ -32,41 +32,31 @@ parameters:
   index: index
   select: dialogue-v1
 
-input:
-  type: yaml
-  filename: constants.yml
-  directory: _data/corpus
-  index: index
-  select: dialogue-v1
+# Coded points come from 07_grounds, along the chain.
+inherit:
+  directory: .
+  filename: 07_grounds.md
+  along: output
+  ignore:
+    - viewer
+    - cache
+    - filters
+    - sort
+    - display
 
-# Turns packed by 01_turns and coded points packed by 07_grounds: one row.
-constants:
-  type: hstack
-  specifications:
-    - type: parquet
-      filename: turn_columns.parquet
-      directory: _data/corpus
-      index: Name
-      select: corpus
-    - type: parquet
-      filename: phrase_grounds.parquet
-      directory: _data/corpus
-      index: Name
-      select: corpus
-      select_columns:
-        - Name
-        - doc_ids
-        - quotes
-        - bases
-        - unit_ids
-        - rounds
-        - groups
+# Speaker turns, read beside the points: a different grain.
+turns:
+  type: yaml
+  filename: turns.yml
+  directory: _data/corpus
+  index: turn_id
 
 output:
   type: yaml
   filename: sequence.yml
   directory: _data/corpus
   index: index
+  select: dialogue-v1
   strict_columns: false
   columns:
     - sequence_rows
@@ -161,6 +151,7 @@ review:
   - type: PopulateButton
     field: _run_sequence
     args:
+      grain: corpus
       description: Run look-back shuffle
       target: sequence_md
       skip_filled: false
@@ -171,19 +162,33 @@ review:
           - sequence_md
           - n_sequence_turns
         refresh: true
+        store_args:
+          turn_doc_ids:
+            store: turns
+            column: doc_id
+          turn_indices:
+            store: turns
+            column: turn_i
+          turn_speakers:
+            store: turns
+            column: speaker
+          turn_texts:
+            store: turns
+            column: text
+          turn_facilitators:
+            store: turns
+            column: facilitator
+          turn_rounds:
+            store: turns
+            column: round
+        column_args:
+          point_doc_ids: doc_id
+          point_quotes: quote
+          point_bases: basis
+          point_unit_ids: unit_id
+          point_rounds: round
+          point_groups: format
         row_args:
-          turn_doc_ids: turn_doc_ids
-          turn_indices: turn_indices
-          turn_speakers: turn_speakers
-          turn_texts: turn_texts
-          turn_facilitators: turn_facilitators
-          turn_rounds: turn_rounds
-          point_doc_ids: doc_ids
-          point_quotes: quotes
-          point_bases: bases
-          point_unit_ids: unit_ids
-          point_rounds: rounds
-          point_groups: groups
           lookbacks: lookbacks
           n_shuffles: n_shuffles
           seed: seed
