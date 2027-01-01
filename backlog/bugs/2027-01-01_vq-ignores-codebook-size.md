@@ -1,7 +1,7 @@
 ---
 id: "2027-01-01_vq-ignores-codebook-size"
 title: "03_vq fits 64 clusters when n_vq is set to 40"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2027-01-01"
 last_updated: "2027-01-01"
@@ -37,7 +37,7 @@ not in `parameters.yml`.
 - [x] The page says how many clusters the saved codebook has
 - [x] Opening the page does not change a saved codebook
 - [x] A test covers these without API calls
-- [ ] The smoke workflow passes
+- [x] The smoke workflow passes
 
 ## Implementation Notes
 
@@ -64,4 +64,4 @@ page opens on the saved 64-cluster codebook without changing it and shows the
 setting of 40. Fit VQ then makes 40 clusters. `04_grain`, `05_distance` and
 `06_compare` open as before.
 
-Waiting for the smoke workflow.
+The smoke workflow passes on `main` after PR 22 was merged. Task completed.
