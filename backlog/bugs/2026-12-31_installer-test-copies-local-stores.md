@@ -1,10 +1,10 @@
 ---
 id: "2026-12-31_installer-test-copies-local-stores"
 title: "Installer test copies part of a local corpus"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-31"
-last_updated: "2026-12-31"
+last_updated: "2027-01-01"
 category: "bugs"
 related_cips: []
 owner: "Neil D. Lawrence"
@@ -30,3 +30,9 @@ stores in the temporary folder.
 - [x] The copy holds only the data files that the repository tracks
 - [x] A quick test checks this
 - [x] The installer test passes in a study that is already seeded
+
+## Progress Updates
+
+### 2027-01-01 (completed)
+
+Merged in PR 19. The smoke workflow passes on `main`.

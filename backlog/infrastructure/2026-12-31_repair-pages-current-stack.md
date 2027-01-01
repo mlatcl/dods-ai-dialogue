@@ -1,10 +1,10 @@
 ---
 id: "2026-12-31_repair-pages-current-stack"
 title: "Repair the stage pages for the current referia and vongole"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-31"
-last_updated: "2026-12-31"
+last_updated: "2027-01-01"
 category: "infrastructure"
 related_cips: ["0001"]
 owner: "Neil D. Lawrence"
@@ -43,7 +43,7 @@ pages relied on a function finding its own data.
       were saved before the coding was complete
 - [x] An existing corpus can be brought up to date without API calls
 - [x] The smoke test opens every page
-- [ ] The smoke workflow passes
+- [x] The smoke workflow passes
 
 ## Implementation Notes
 
@@ -65,3 +65,7 @@ manifest that a page cannot supply; it waits for referia CIP-0023 Phase 3.
 ### 2026-12-31
 Task created and pages repaired. The smoke workflow needs a vongole `main`
 whose stored evidence matches its code.
+
+### 2027-01-01 (completed)
+
+Merged in PR 19. The smoke workflow passes on `main`.

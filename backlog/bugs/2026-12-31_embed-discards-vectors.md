@@ -1,10 +1,10 @@
 ---
 id: "2026-12-31_embed-discards-vectors"
 title: "Embed on 02_embed pays for vectors and discards them"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-31"
-last_updated: "2026-12-31"
+last_updated: "2027-01-01"
 category: "bugs"
 related_cips: ["0001"]
 owner: "Neil D. Lawrence"
@@ -47,3 +47,9 @@ That a dropped write raises no error is a fault in the tool, not this study.
 ## Related
 
 - CIP: 0001
+
+## Progress Updates
+
+### 2027-01-01 (completed)
+
+Merged in PR 19. The smoke workflow passes on `main`.
